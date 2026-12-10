@@ -43,7 +43,7 @@ export function HomeHero() {
 
       <Header dark />
 
-      <div className="relative z-10 w-full max-w-[1600px] mx-auto px-6 md:px-[6%] py-16 md:py-24 my-auto">
+      <div className="relative z-10 w-full max-w-[1600px] mx-auto px-6 md:px-[6%] pt-32 pb-16 md:pt-36 md:pb-24 my-auto">
         <div className="max-w-4xl">
           <p className="animate-editorial-up text-[10px] font-semibold tracking-[0.3em] uppercase text-[#C5A253] mb-6">
             {BRAND.tagline}
@@ -644,9 +644,9 @@ export function HomeConsultation() {
         <div className="mt-10 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
           <div className="lg:col-span-5 space-y-6">
             <h2 className="font-serif text-[clamp(2.8rem,5vw,4.6rem)] leading-[0.98] tracking-[-0.025em]">
-              LET&apos;S DISCUSS
+              YOUR NEXT CHAPTER
               <br />
-              <em className="text-[#E6D7B2]">YOUR NEXT MOVE.</em>
+              <em className="text-[#E6D7B2]">STARTS WITH AN ADDRESS.</em>
             </h2>
             <p className="text-[14px] text-[#77736B] leading-relaxed max-w-md">
               Share your criteria with our Dubai advisory team for confidential off-market access,

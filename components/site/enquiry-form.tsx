@@ -1,6 +1,7 @@
 'use client'
 
 import React, { useState } from 'react'
+import Link from 'next/link'
 import { ArrowUpRight, Check, MessageCircle } from 'lucide-react'
 import { getWhatsAppUrl } from '@/lib/site-data'
 
@@ -17,6 +18,7 @@ const INTEREST_OPTIONS = [
   'Acquiring a Residence',
   'Leasing a Residence',
   'Off-Plan Allocation',
+  'Request a Private Viewing',
   'Selling a Property',
   'Private Portfolio Advisory',
 ]
@@ -60,6 +62,8 @@ export function EnquiryForm({
   const [message, setMessage] = useState(
     propertyTitle ? `I would like to request further details and a private viewing for ${propertyTitle}.` : ''
   )
+  const [consent, setConsent] = useState(true)
+  const [website, setWebsite] = useState('')
   const [submitting, setSubmitting] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [referenceId, setReferenceId] = useState<string | null>(null)
@@ -71,10 +75,10 @@ export function EnquiryForm({
   const inputClass = `w-full bg-transparent border-b py-3 text-[13px] transition-colors focus:outline-none ${
     isDark
       ? 'border-[#E6D7B2]/20 text-[#F4F0E8] placeholder:text-[#77736B] focus:border-[#C5A253]'
-      : 'border-[#090A0B]/20 text-[#090A0B] placeholder:text-[#77736B] focus:border-[#C5A253]'
+      : 'border-[#171716]/20 text-[#171716] placeholder:text-[#77736B] focus:border-[#C5A253]'
   }`
 
-  const selectOptionClass = isDark ? 'bg-[#090A0B] text-[#F4F0E8]' : 'bg-[#F4F0E8] text-[#090A0B]'
+  const selectOptionClass = isDark ? 'bg-[#090A0B] text-[#F4F0E8]' : 'bg-[#F4F0E8] text-[#171716]'
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -95,6 +99,8 @@ export function EnquiryForm({
           message,
           propertySlug,
           propertyTitle,
+          consent,
+          website,
         }),
       })
 
@@ -132,12 +138,11 @@ export function EnquiryForm({
         <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
           ENQUIRY RECEIVED · {referenceId}
         </p>
-        <h3 className={`font-serif text-3xl mb-4 ${isDark ? 'text-[#F4F0E8]' : 'text-[#090A0B]'}`}>
+        <h3 className={`font-serif text-3xl mb-4 ${isDark ? 'text-[#F4F0E8]' : 'text-[#171716]'}`}>
           Thank you, {fullName}.
         </h3>
         <p className={`text-[13px] leading-relaxed mb-8 ${isDark ? 'text-[#E6D7B2]/80' : 'text-[#77736B]'}`}>
-          A senior advisor from Urban Class Properties will review your brief and respond personally. For
-          immediate assistance, you may also connect directly via WhatsApp.
+          A senior advisor from Urban Class Properties will review your brief and respond personally.
         </p>
         <div className="flex flex-wrap gap-4">
           <a
@@ -156,7 +161,7 @@ export function EnquiryForm({
               setMessage('')
             }}
             className={`text-[10px] tracking-[0.2em] uppercase font-semibold underline underline-offset-4 ${
-              isDark ? 'text-[#E6D7B2]' : 'text-[#090A0B]'
+              isDark ? 'text-[#E6D7B2]' : 'text-[#171716]'
             }`}
           >
             Send another enquiry
@@ -168,6 +173,18 @@ export function EnquiryForm({
 
   return (
     <form onSubmit={handleSubmit} className="space-y-6" noValidate>
+      {/* Honeypot spam protection */}
+      <input
+        type="text"
+        name="website"
+        tabIndex={-1}
+        autoComplete="off"
+        value={website}
+        onChange={(e) => setWebsite(e.target.value)}
+        className="hidden"
+        aria-hidden="true"
+      />
+
       <div className={`grid grid-cols-1 ${compact ? '' : 'md:grid-cols-2'} gap-6`}>
         <div>
           <label htmlFor="uc-fullName" className={labelClass}>
@@ -216,7 +233,7 @@ export function EnquiryForm({
         </div>
         <div>
           <label htmlFor="uc-interestedIn" className={labelClass}>
-            Interested In
+            Enquiry Type
           </label>
           <select
             id="uc-interestedIn"
@@ -293,6 +310,22 @@ export function EnquiryForm({
         />
       </div>
 
+      <label className="flex items-start gap-3 cursor-pointer text-[12px] leading-relaxed">
+        <input
+          type="checkbox"
+          checked={consent}
+          onChange={(e) => setConsent(e.target.checked)}
+          className="mt-1 accent-[#C5A253]"
+        />
+        <span className={isDark ? 'text-[#E6D7B2]/75' : 'text-[#77736B]'}>
+          I consent to Urban Class Properties processing my enquiry in accordance with the{' '}
+          <Link href="/privacy-policy" className="text-[#C5A253] underline underline-offset-4">
+            Privacy Policy
+          </Link>
+          .
+        </span>
+      </label>
+
       {error && (
         <p className="text-[12px] text-[#D6B66A] border-l-2 border-[#C5A253] pl-3 py-1" role="alert">
           {error}
@@ -306,10 +339,10 @@ export function EnquiryForm({
           className={`inline-flex items-center gap-4 px-7 py-4 text-[10px] font-semibold tracking-[0.22em] uppercase transition-colors cursor-pointer disabled:opacity-60 ${
             isDark
               ? 'bg-[#C5A253] text-[#090A0B] hover:bg-[#D6B66A]'
-              : 'bg-[#090A0B] text-[#F4F0E8] hover:bg-[#C5A253] hover:text-[#090A0B]'
+              : 'bg-[#171716] text-[#F4F0E8] hover:bg-[#C5A253] hover:text-[#090A0B]'
           }`}
         >
-          {submitting ? 'SENDING REQUEST...' : 'REQUEST PRIVATE CONSULTATION'}
+          {submitting ? 'SENDING REQUEST...' : 'SUBMIT ENQUIRY'}
           <ArrowUpRight size={15} />
         </button>
 
@@ -320,7 +353,7 @@ export function EnquiryForm({
           className={`inline-flex items-center gap-3 px-6 py-4 border text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors ${
             isDark
               ? 'border-[#E6D7B2]/30 text-[#E6D7B2] hover:border-[#C5A253] hover:text-[#C5A253]'
-              : 'border-[#090A0B]/25 text-[#090A0B] hover:border-[#C5A253]'
+              : 'border-[#171716]/25 text-[#171716] hover:border-[#C5A253]'
           }`}
         >
           <MessageCircle size={15} />

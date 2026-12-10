@@ -17,6 +17,8 @@ interface PropertySearchProps {
   initialItems: PropertyEntry[]
   initialTotal: number
   initialFacets: Facets
+  initialType?: string
+  initialLocation?: string
 }
 
 const BED_OPTIONS = [
@@ -34,6 +36,14 @@ const BATH_OPTIONS = [
   { label: '4+ Baths', value: '4' },
   { label: '5+ Baths', value: '5' },
   { label: '6+ Baths', value: '6' },
+]
+
+const SIZE_OPTIONS = [
+  { label: 'Any Size', value: '' },
+  { label: '2,000+ sq ft', value: '2000' },
+  { label: '3,500+ sq ft', value: '3500' },
+  { label: '6,000+ sq ft', value: '6000' },
+  { label: '9,000+ sq ft', value: '9000' },
 ]
 
 const PRICE_PRESETS_BUY = [
@@ -59,18 +69,21 @@ export function PropertySearch({
   initialItems,
   initialTotal,
   initialFacets,
+  initialType = '',
+  initialLocation = '',
 }: PropertySearchProps) {
   const router = useRouter()
 
   const [category, setCategory] = useState<'Buy' | 'Rent'>(initialCategory)
-  const [type, setType] = useState('')
-  const [location, setLocation] = useState('')
+  const [type, setType] = useState(initialType)
+  const [location, setLocation] = useState(initialLocation)
   const [minPrice, setMinPrice] = useState('')
   const [maxPrice, setMaxPrice] = useState('')
+  const [minSize, setMinSize] = useState('')
   const [beds, setBeds] = useState('')
   const [baths, setBaths] = useState('')
+  const [furnishing, setFurnishing] = useState('')
   const [developer, setDeveloper] = useState('')
-  const [completionStatus, setCompletionStatus] = useState('')
   const [sort, setSort] = useState('featured')
   const [page, setPage] = useState(1)
   const [view, setView] = useState<'grid' | 'list'>('grid')
@@ -97,10 +110,11 @@ export function PropertySearch({
         if (location) params.set('location', location)
         if (minPrice) params.set('minPrice', minPrice)
         if (maxPrice) params.set('maxPrice', maxPrice)
+        if (minSize) params.set('minSize', minSize)
         if (beds) params.set('beds', beds)
         if (baths) params.set('baths', baths)
+        if (furnishing) params.set('furnishing', furnishing)
         if (developer) params.set('developer', developer)
-        if (completionStatus) params.set('completionStatus', completionStatus)
         if (sort) params.set('sort', sort)
         params.set('page', String(targetPage))
         params.set('limit', '6')
@@ -118,13 +132,13 @@ export function PropertySearch({
         setLoading(false)
       }
     },
-    [category, type, location, minPrice, maxPrice, beds, baths, developer, completionStatus, sort, page]
+    [category, type, location, minPrice, maxPrice, minSize, beds, baths, furnishing, developer, sort, page]
   )
 
   useEffect(() => {
     const timer = setTimeout(() => {
       fetchResults()
-    }, 120)
+    }, 100)
     return () => clearTimeout(timer)
   }, [fetchResults])
 
@@ -144,27 +158,24 @@ export function PropertySearch({
         label: `Max: AED ${Number(maxPrice).toLocaleString()}`,
         clear: () => setMaxPrice(''),
       })
+    if (minSize) chips.push({ key: 'minSize', label: `${Number(minSize).toLocaleString()}+ sq ft`, clear: () => setMinSize('') })
     if (beds) chips.push({ key: 'beds', label: `${beds}+ Bedrooms`, clear: () => setBeds('') })
     if (baths) chips.push({ key: 'baths', label: `${baths}+ Bathrooms`, clear: () => setBaths('') })
+    if (furnishing) chips.push({ key: 'furnishing', label: furnishing, clear: () => setFurnishing('') })
     if (developer) chips.push({ key: 'developer', label: `Developer: ${developer}`, clear: () => setDeveloper('') })
-    if (completionStatus)
-      chips.push({
-        key: 'completionStatus',
-        label: `Status: ${completionStatus}`,
-        clear: () => setCompletionStatus(''),
-      })
     return chips
-  }, [type, location, minPrice, maxPrice, beds, baths, developer, completionStatus])
+  }, [type, location, minPrice, maxPrice, minSize, beds, baths, furnishing, developer])
 
   function clearAll() {
     setType('')
     setLocation('')
     setMinPrice('')
     setMaxPrice('')
+    setMinSize('')
     setBeds('')
     setBaths('')
+    setFurnishing('')
     setDeveloper('')
-    setCompletionStatus('')
     setSort('featured')
     setPage(1)
   }
@@ -180,12 +191,12 @@ export function PropertySearch({
   const priceOptions = category === 'Buy' ? PRICE_PRESETS_BUY : PRICE_PRESETS_RENT
 
   const selectClass =
-    'w-full bg-transparent border-b border-[#090A0B]/20 py-2.5 text-[12px] text-[#090A0B] focus:border-[#C5A253] focus:outline-none'
+    'w-full bg-transparent border-b border-[#171716]/20 py-2.5 text-[12px] text-[#171716] focus:border-[#C5A253] focus:outline-none'
   const filterLabelClass =
     'block text-[9px] font-semibold tracking-[0.2em] uppercase text-[#77736B] mb-1.5'
 
   const filterFields = (
-    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+    <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
       <div>
         <label htmlFor="filter-location" className={filterLabelClass}>
           Location
@@ -315,6 +326,47 @@ export function PropertySearch({
       </div>
 
       <div>
+        <label htmlFor="filter-size" className={filterLabelClass}>
+          Property Size
+        </label>
+        <select
+          id="filter-size"
+          value={minSize}
+          onChange={(e) => {
+            setMinSize(e.target.value)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          {SIZE_OPTIONS.map((opt) => (
+            <option key={`size-${opt.label}`} value={opt.value}>
+              {opt.label}
+            </option>
+          ))}
+        </select>
+      </div>
+
+      <div>
+        <label htmlFor="filter-furnishing" className={filterLabelClass}>
+          Furnishing
+        </label>
+        <select
+          id="filter-furnishing"
+          value={furnishing}
+          onChange={(e) => {
+            setFurnishing(e.target.value)
+            setPage(1)
+          }}
+          className={selectClass}
+        >
+          <option value="">Any Furnishing</option>
+          <option value="Furnished">Furnished</option>
+          <option value="Unfurnished">Unfurnished</option>
+          <option value="Part-Furnished">Part-Furnished</option>
+        </select>
+      </div>
+
+      <div className="sm:col-span-2 lg:col-span-2">
         <label htmlFor="filter-developer" className={filterLabelClass}>
           Developer
         </label>
@@ -335,35 +387,14 @@ export function PropertySearch({
           ))}
         </select>
       </div>
-
-      <div>
-        <label htmlFor="filter-completion" className={filterLabelClass}>
-          Completion Status
-        </label>
-        <select
-          id="filter-completion"
-          value={completionStatus}
-          onChange={(e) => {
-            setCompletionStatus(e.target.value)
-            setPage(1)
-          }}
-          className={selectClass}
-        >
-          <option value="">All Statuses</option>
-          <option value="Ready">Ready</option>
-          <option value="Off-Plan">Off-Plan</option>
-        </select>
-      </div>
     </div>
   )
 
   return (
     <section className="py-12 md:py-16">
-      {/* Top Filter Panel */}
-      <div className="bg-white border border-[#090A0B]/10 p-6 md:p-8 shadow-sm">
-        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[#090A0B]/10">
-          {/* Buy / Rent Switcher */}
-          <div className="inline-flex border border-[#090A0B]/15">
+      <div className="bg-white border border-[#171716]/10 p-6 md:p-8 shadow-sm">
+        <div className="flex flex-wrap items-center justify-between gap-4 pb-6 mb-6 border-b border-[#171716]/10">
+          <div className="inline-flex border border-[#171716]/15">
             {(['Buy', 'Rent'] as const).map((cat) => (
               <button
                 key={cat}
@@ -371,8 +402,8 @@ export function PropertySearch({
                 onClick={() => handleCategorySwitch(cat)}
                 className={`px-6 py-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors cursor-pointer ${
                   category === cat
-                    ? 'bg-[#090A0B] text-[#F4F0E8]'
-                    : 'bg-transparent text-[#77736B] hover:text-[#090A0B]'
+                    ? 'bg-[#171716] text-[#F4F0E8]'
+                    : 'bg-transparent text-[#77736B] hover:text-[#171716]'
                 }`}
               >
                 {cat}
@@ -383,7 +414,7 @@ export function PropertySearch({
           <button
             type="button"
             onClick={() => setMobileFiltersOpen((prev) => !prev)}
-            className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 border border-[#090A0B]/20 text-[10px] font-semibold tracking-[0.18em] uppercase"
+            className="lg:hidden inline-flex items-center gap-2 px-4 py-2.5 border border-[#171716]/20 text-[10px] font-semibold tracking-[0.18em] uppercase"
           >
             <SlidersHorizontal size={14} />
             {mobileFiltersOpen ? 'Hide Filters' : 'Filter Residences'}
@@ -394,7 +425,7 @@ export function PropertySearch({
               <button
                 type="button"
                 onClick={clearAll}
-                className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#C5A253] hover:text-[#090A0B] transition-colors cursor-pointer"
+                className="text-[10px] font-semibold tracking-[0.18em] uppercase text-[#C5A253] hover:text-[#171716] transition-colors cursor-pointer"
               >
                 CLEAR ALL FILTERS
               </button>
@@ -404,35 +435,26 @@ export function PropertySearch({
 
         <div className={`${mobileFiltersOpen ? 'block' : 'hidden'} lg:block`}>{filterFields}</div>
 
-        {/* Active Filter Chips */}
         {activeFilters.length > 0 && (
-          <div className="mt-6 pt-5 border-t border-[#090A0B]/10 flex flex-wrap items-center gap-2.5">
+          <div className="mt-6 pt-5 border-t border-[#171716]/10 flex flex-wrap items-center gap-2.5">
             <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] mr-2">ACTIVE:</span>
             {activeFilters.map((chip) => (
               <button
                 key={chip.key}
                 type="button"
                 onClick={chip.clear}
-                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F4F0E8] border border-[#090A0B]/15 text-[10px] tracking-[0.12em] uppercase text-[#090A0B] hover:border-[#C5A253] cursor-pointer"
+                className="inline-flex items-center gap-2 px-3 py-1.5 bg-[#F4F0E8] border border-[#171716]/15 text-[10px] tracking-[0.12em] uppercase text-[#171716] hover:border-[#C5A253] cursor-pointer"
               >
                 {chip.label}
                 <X size={12} className="text-[#C5A253]" />
               </button>
             ))}
-            <button
-              type="button"
-              onClick={clearAll}
-              className="lg:hidden ml-auto text-[10px] font-semibold tracking-[0.18em] uppercase text-[#C5A253]"
-            >
-              Clear All
-            </button>
           </div>
         )}
       </div>
 
-      {/* Results Toolbar */}
-      <div className="mt-10 pb-5 border-b border-[#090A0B]/12 flex flex-wrap items-center justify-between gap-4">
-        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#090A0B]">
+      <div className="mt-10 pb-5 border-b border-[#171716]/12 flex flex-wrap items-center justify-between gap-4">
+        <p className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716]">
           {total} {total === 1 ? 'RESIDENCE' : 'RESIDENCES'} AVAILABLE
         </p>
 
@@ -448,7 +470,7 @@ export function PropertySearch({
                 setSort(e.target.value)
                 setPage(1)
               }}
-              className="bg-transparent text-[11px] font-semibold text-[#090A0B] border-b border-[#090A0B]/20 py-1 focus:outline-none focus:border-[#C5A253]"
+              className="bg-transparent text-[11px] font-semibold text-[#171716] border-b border-[#171716]/20 py-1 focus:outline-none focus:border-[#C5A253]"
             >
               <option value="featured">Curated Order</option>
               <option value="price-asc">Price: Low to High</option>
@@ -457,13 +479,13 @@ export function PropertySearch({
             </select>
           </div>
 
-          <div className="inline-flex border border-[#090A0B]/15">
+          <div className="inline-flex border border-[#171716]/15">
             <button
               type="button"
               onClick={() => setView('grid')}
               aria-label="Grid view"
               className={`p-2 cursor-pointer ${
-                view === 'grid' ? 'bg-[#090A0B] text-[#F4F0E8]' : 'text-[#77736B]'
+                view === 'grid' ? 'bg-[#171716] text-[#F4F0E8]' : 'text-[#77736B]'
               }`}
             >
               <LayoutGrid size={15} />
@@ -473,7 +495,7 @@ export function PropertySearch({
               onClick={() => setView('list')}
               aria-label="List view"
               className={`p-2 cursor-pointer ${
-                view === 'list' ? 'bg-[#090A0B] text-[#F4F0E8]' : 'text-[#77736B]'
+                view === 'list' ? 'bg-[#171716] text-[#F4F0E8]' : 'text-[#77736B]'
               }`}
             >
               <List size={15} />
@@ -482,7 +504,6 @@ export function PropertySearch({
         </div>
       </div>
 
-      {/* Results Body */}
       {loading ? (
         <UcLoadingState label="FILTERING PORTFOLIO" />
       ) : error ? (
@@ -491,14 +512,14 @@ export function PropertySearch({
           <button
             type="button"
             onClick={() => fetchResults()}
-            className="px-6 py-3 bg-[#090A0B] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase cursor-pointer"
+            className="px-6 py-3 bg-[#171716] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase cursor-pointer"
           >
             RETRY SEARCH
           </button>
         </div>
       ) : items.length === 0 ? (
         <div className="py-20 text-center space-y-4">
-          <h3 className="font-serif text-3xl text-[#090A0B]">No matching residences found.</h3>
+          <h3 className="font-serif text-3xl text-[#171716]">No matching residences found.</h3>
           <p className="text-[14px] text-[#77736B] max-w-md mx-auto">
             Broaden your search criteria or contact our private advisory desk for discreet off-market
             availability.
@@ -506,7 +527,7 @@ export function PropertySearch({
           <button
             type="button"
             onClick={clearAll}
-            className="mt-2 px-6 py-3.5 border border-[#090A0B] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#090A0B] hover:text-[#F4F0E8] transition-colors cursor-pointer"
+            className="mt-2 px-6 py-3.5 border border-[#171716] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#171716] hover:text-[#F4F0E8] transition-colors cursor-pointer"
           >
             RESET ALL FILTERS
           </button>
@@ -518,21 +539,20 @@ export function PropertySearch({
           ))}
         </div>
       ) : (
-        <div className="divide-y divide-[#090A0B]/10">
+        <div className="divide-y divide-[#171716]/10">
           {items.map((property, index) => (
             <PropertyCard key={property.slug} property={property} index={index} layout="list" />
           ))}
         </div>
       )}
 
-      {/* Pagination */}
       {totalPages > 1 && (
-        <div className="mt-16 pt-8 border-t border-[#090A0B]/12 flex items-center justify-between">
+        <div className="mt-16 pt-8 border-t border-[#171716]/12 flex items-center justify-between">
           <button
             type="button"
             disabled={page <= 1}
             onClick={() => setPage((p) => Math.max(1, p - 1))}
-            className="px-5 py-2.5 border border-[#090A0B]/20 text-[10px] font-semibold tracking-[0.2em] uppercase disabled:opacity-35 cursor-pointer"
+            className="px-5 py-2.5 border border-[#171716]/20 text-[10px] font-semibold tracking-[0.2em] uppercase disabled:opacity-35 cursor-pointer"
           >
             PREVIOUS
           </button>
@@ -543,7 +563,7 @@ export function PropertySearch({
             type="button"
             disabled={page >= totalPages}
             onClick={() => setPage((p) => Math.min(totalPages, p + 1))}
-            className="px-5 py-2.5 border border-[#090A0B]/20 text-[10px] font-semibold tracking-[0.2em] uppercase disabled:opacity-35 cursor-pointer"
+            className="px-5 py-2.5 border border-[#171716]/20 text-[10px] font-semibold tracking-[0.2em] uppercase disabled:opacity-35 cursor-pointer"
           >
             NEXT
           </button>

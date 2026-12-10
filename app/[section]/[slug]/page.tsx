@@ -6,8 +6,9 @@ import { Shell } from '@/components/site/chrome'
 import { Intro, PropertyCard } from '@/components/site/discovery'
 import { EnquiryForm } from '@/components/site/enquiry-form'
 import { PropertyGallery } from '@/components/site/property-gallery'
+import { ShortlistButton } from '@/components/site/shortlist-provider'
 import { cms } from '@/lib/cms'
-import { BRAND, getWhatsAppUrl } from '@/lib/site-data'
+import { getWhatsAppUrl } from '@/lib/site-data'
 
 export async function generateMetadata({
   params,
@@ -81,6 +82,8 @@ export default async function DetailPage({
       },
     }
 
+    const agentHref = p.agentSlug ? `/team/${p.agentSlug}` : '/team/tariq-al-mansoor'
+
     return (
       <Shell>
         <script
@@ -99,18 +102,29 @@ export default async function DetailPage({
             description={p.location}
           />
 
-          <div className="pt-10">
+          <div className="pt-8 flex flex-wrap items-center justify-between gap-4">
+            <span className="text-[10px] tracking-[0.22em] uppercase text-[#77736B]">
+              REF: {p.referenceNumber || `UCP-${slug.slice(0, 6).toUpperCase()}`} ·{' '}
+              {p.completionStatus || 'Ready'}
+            </span>
+            <ShortlistButton
+              slug={property.slug}
+              showLabel
+              className="px-4 py-2.5 border border-[#171716]/20 hover:border-[#C5A253]"
+            />
+          </div>
+
+          <div className="pt-6">
             <PropertyGallery images={gallery} title={p.title} />
           </div>
 
           <div className="pt-14 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
-            {/* Left Main Narrative */}
             <div className="lg:col-span-7 space-y-12">
               <div className="space-y-5">
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold">
                   ARCHITECTURAL OVERVIEW
                 </p>
-                <h2 className="font-serif text-4xl md:text-5xl text-[#090A0B] leading-tight">
+                <h2 className="font-serif text-4xl md:text-5xl text-[#171716] leading-tight">
                   {p.collectionTag || 'A considered residence'} in {p.location}.
                 </h2>
                 <p className="text-[15px] text-[#77736B] leading-[1.9]">{p.description}</p>
@@ -121,47 +135,54 @@ export default async function DetailPage({
                 )}
               </div>
 
-              {/* Specifications */}
-              <div className="pt-8 border-t border-[#090A0B]/12">
+              <div className="pt-8 border-t border-[#171716]/12">
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-6">
                   RESIDENCE SPECIFICATIONS
                 </p>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-y-8 gap-x-6">
                   <div>
-                    <span className="font-serif text-3xl text-[#090A0B] block">{p.bedrooms}</span>
+                    <span className="font-serif text-3xl text-[#171716] block">{p.bedrooms}</span>
                     <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
                       BEDROOMS
                     </span>
                   </div>
                   <div>
-                    <span className="font-serif text-3xl text-[#090A0B] block">{p.bathrooms}</span>
+                    <span className="font-serif text-3xl text-[#171716] block">{p.bathrooms}</span>
                     <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
                       BATHROOMS
                     </span>
                   </div>
                   <div>
-                    <span className="font-serif text-3xl text-[#090A0B] block">{p.size}</span>
+                    <span className="font-serif text-3xl text-[#171716] block">{p.size}</span>
                     <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
                       BUILT-UP AREA
                     </span>
                   </div>
+                  {p.plotArea && (
+                    <div>
+                      <span className="font-serif text-2xl text-[#171716] block">{p.plotArea}</span>
+                      <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
+                        PLOT AREA
+                      </span>
+                    </div>
+                  )}
                   <div>
-                    <span className="font-serif text-2xl text-[#090A0B] block">{p.type}</span>
+                    <span className="font-serif text-2xl text-[#171716] block">{p.type}</span>
                     <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
                       PROPERTY TYPE
                     </span>
                   </div>
                   <div>
-                    <span className="font-serif text-2xl text-[#090A0B] block">
-                      {p.completionStatus || 'Ready'}
+                    <span className="font-serif text-2xl text-[#171716] block">
+                      {p.furnishing || 'Unfurnished'}
                     </span>
                     <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
-                      STATUS
+                      FURNISHING
                     </span>
                   </div>
                   {p.developer && (
                     <div>
-                      <span className="font-serif text-2xl text-[#090A0B] block">{p.developer}</span>
+                      <span className="font-serif text-2xl text-[#171716] block">{p.developer}</span>
                       <span className="text-[9px] tracking-[0.2em] uppercase text-[#77736B] font-semibold">
                         DEVELOPER
                       </span>
@@ -170,16 +191,15 @@ export default async function DetailPage({
                 </div>
               </div>
 
-              {/* Amenities */}
-              <div className="pt-8 border-t border-[#090A0B]/12">
+              <div className="pt-8 border-t border-[#171716]/12">
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-6">
-                  KEY AMENITIES &amp; FEATURES
+                  AMENITIES &amp; FACILITIES
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
                   {amenities.map((amenity) => (
                     <div
                       key={amenity}
-                      className="flex items-center gap-3 py-2.5 border-b border-[#090A0B]/8 text-[13px] text-[#090A0B]"
+                      className="flex items-center gap-3 py-2.5 border-b border-[#171716]/8 text-[13px] text-[#171716]"
                     >
                       <Check size={14} className="text-[#C5A253] shrink-0" />
                       <span>{amenity}</span>
@@ -188,53 +208,49 @@ export default async function DetailPage({
                 </div>
               </div>
 
-              {/* Floor Plan & Location Context */}
               <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
-                <div className="p-7 border border-[#090A0B]/12 bg-white space-y-3">
+                <div className="p-7 border border-[#171716]/12 bg-white space-y-3">
                   <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                     FLOOR PLANS
                   </p>
-                  <h3 className="font-serif text-2xl text-[#090A0B]">Architectural Layouts</h3>
+                  <h3 className="font-serif text-2xl text-[#171716]">Architectural Layouts</h3>
                   <p className="text-[13px] text-[#77736B] leading-relaxed">
-                    Detailed CAD floor plans, plot dimensions, and room-by-room schedules are available on
-                    private request.
+                    Detailed CAD floor plans and room schedules are available on private request.
                   </p>
                   <a
                     href={getWhatsAppUrl(`Hello Urban Class Properties, please share the floor plans for ${p.title}.`)}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#090A0B] hover:text-[#C5A253]"
+                    className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253]"
                   >
                     REQUEST FLOOR PLAN <ArrowUpRight size={14} />
                   </a>
                 </div>
 
-                <div className="p-7 border border-[#090A0B]/12 bg-white space-y-3">
+                <div className="p-7 border border-[#171716]/12 bg-white space-y-3">
                   <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
-                    LOCATION &amp; SETTING
+                    LOCATION &amp; MAP
                   </p>
-                  <h3 className="font-serif text-2xl text-[#090A0B] flex items-center gap-2">
+                  <h3 className="font-serif text-2xl text-[#171716] flex items-center gap-2">
                     <MapPin size={18} className="text-[#C5A253]" />
                     {p.location}
                   </h3>
                   <p className="text-[13px] text-[#77736B] leading-relaxed">
-                    Situated within one of Dubai’s premier residential enclaves with private access and
-                    proximity to DIFC and coastal amenities.
+                    Situated within one of Dubai’s premier residential enclaves.
                   </p>
                   <a
                     href={`https://maps.google.com/?q=${encodeURIComponent(p.location)}`}
                     target="_blank"
                     rel="noopener noreferrer"
-                    className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#090A0B] hover:text-[#C5A253]"
+                    className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253]"
                   >
-                    OPEN IN MAPS <ArrowUpRight size={14} />
+                    OPEN IN GOOGLE MAPS <ArrowUpRight size={14} />
                   </a>
                 </div>
               </div>
             </div>
 
-            {/* Right Sticky Advisory & Enquiry Panel */}
-            <aside className="lg:col-span-5 space-y-8">
+            <aside className="lg:col-span-5 lg:sticky lg:top-28 space-y-8">
               <div className="bg-[#090A0B] text-[#F4F0E8] p-8 md:p-10 space-y-6">
                 <div>
                   <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-2">
@@ -244,17 +260,17 @@ export default async function DetailPage({
                 </div>
 
                 <div className="pt-5 border-t border-[#E6D7B2]/15 flex items-center justify-between gap-4">
-                  <div>
+                  <Link href={agentHref} className="group">
                     <p className="text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
                       LEAD PRIVATE ADVISOR
                     </p>
-                    <p className="font-serif text-2xl text-[#E6D7B2] mt-1">
+                    <p className="font-serif text-2xl text-[#E6D7B2] group-hover:text-[#C5A253] mt-1">
                       {p.agentName || 'Tariq Al Mansoor'}
                     </p>
                     <p className="text-[11px] text-[#77736B]">
                       {p.agentRole || 'Managing Partner — Private Client Advisory'}
                     </p>
-                  </div>
+                  </Link>
                   <a
                     href={getWhatsAppUrl(`Hello, I would like to arrange a private viewing of ${p.title}.`)}
                     target="_blank"
@@ -281,11 +297,11 @@ export default async function DetailPage({
           </div>
 
           {similar.length > 0 && (
-            <div className="mt-24 pt-16 border-t border-[#090A0B]/12">
+            <div className="mt-24 pt-16 border-t border-[#171716]/12">
               <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
                 SIMILAR RESIDENCES
               </p>
-              <h2 className="font-serif text-4xl md:text-5xl text-[#090A0B] mb-12">
+              <h2 className="font-serif text-4xl md:text-5xl text-[#171716] mb-12">
                 Continue <em className="text-[#77736B]">exploring.</em>
               </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
@@ -333,7 +349,7 @@ export default async function DetailPage({
               <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold">
                 NEIGHBOURHOOD PROFILE
               </p>
-              <h2 className="font-serif text-4xl text-[#090A0B]">
+              <h2 className="font-serif text-4xl text-[#171716]">
                 {c.tagline || `Living in ${c.title}`}
               </h2>
               <p className="text-[15px] text-[#77736B] leading-[1.9]">{c.description}</p>
@@ -372,11 +388,11 @@ export default async function DetailPage({
             </aside>
           </div>
 
-          <div className="mt-24 pt-16 border-t border-[#090A0B]/12">
+          <div className="mt-24 pt-16 border-t border-[#171716]/12">
             <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
               AVAILABLE RESIDENCES
             </p>
-            <h2 className="font-serif text-4xl text-[#090A0B] mb-12">
+            <h2 className="font-serif text-4xl text-[#171716] mb-12">
               Selected homes in <em className="text-[#77736B]">{c.title}.</em>
             </h2>
             {properties.length ? (
@@ -386,7 +402,7 @@ export default async function DetailPage({
                 ))}
               </div>
             ) : (
-              <div className="p-10 bg-white border border-[#090A0B]/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
+              <div className="p-10 bg-white border border-[#171716]/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
                 <div>
                   <h3 className="font-serif text-2xl">Private Off-Market Access</h3>
                   <p className="text-[13px] text-[#77736B] mt-1">
@@ -395,7 +411,7 @@ export default async function DetailPage({
                 </div>
                 <Link
                   href="/contact"
-                  className="px-6 py-3.5 bg-[#090A0B] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase"
+                  className="px-6 py-3.5 bg-[#171716] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase"
                 >
                   REQUEST PRIVATE LIST
                 </Link>
@@ -438,7 +454,7 @@ export default async function DetailPage({
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold">
                   DEVELOPMENT OVERVIEW
                 </p>
-                <h2 className="font-serif text-4xl text-[#090A0B]">
+                <h2 className="font-serif text-4xl text-[#171716]">
                   {p.type || 'Architectural Residences'} by {p.developer}
                 </h2>
                 <p className="text-[15px] text-[#77736B] leading-[1.9]">{p.description}</p>
@@ -447,28 +463,28 @@ export default async function DetailPage({
                 )}
               </div>
 
-              <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 border-t border-[#090A0B]/12">
+              <div className="grid grid-cols-2 sm:grid-cols-3 gap-6 pt-6 border-t border-[#171716]/12">
                 <div>
                   <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">DEVELOPER</span>
-                  <span className="font-serif text-2xl text-[#090A0B]">{p.developer}</span>
+                  <span className="font-serif text-2xl text-[#171716]">{p.developer}</span>
                 </div>
                 <div>
                   <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">COMPLETION</span>
-                  <span className="font-serif text-2xl text-[#090A0B]">{p.completion}</span>
+                  <span className="font-serif text-2xl text-[#171716]">{p.completion}</span>
                 </div>
                 <div>
                   <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">PAYMENT PLAN</span>
-                  <span className="font-serif text-2xl text-[#090A0B]">{p.payment}</span>
+                  <span className="font-serif text-2xl text-[#171716]">{p.payment}</span>
                 </div>
               </div>
 
-              <div className="pt-6 border-t border-[#090A0B]/12">
+              <div className="pt-6 border-t border-[#171716]/12">
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-5">
                   DEVELOPMENT AMENITIES
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                   {amenities.map((a) => (
-                    <div key={a} className="flex items-center gap-3 text-[13px] py-2 border-b border-[#090A0B]/8">
+                    <div key={a} className="flex items-center gap-3 text-[13px] py-2 border-b border-[#171716]/8">
                       <Check size={14} className="text-[#C5A253]" />
                       <span>{a}</span>
                     </div>
@@ -477,13 +493,12 @@ export default async function DetailPage({
               </div>
             </div>
 
-            <aside className="lg:col-span-5 bg-[#090A0B] text-[#F4F0E8] p-8 md:p-10 space-y-6">
+            <aside className="lg:col-span-5 lg:sticky lg:top-28 bg-[#090A0B] text-[#F4F0E8] p-8 md:p-10 space-y-6">
               <div>
                 <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-2">
                   STARTING FROM
                 </p>
                 <p className="font-serif text-4xl text-[#F4F0E8]">{p.price}</p>
-                <p className="text-[12px] text-[#77736B] mt-2">{BRAND.reraNote}</p>
               </div>
 
               <div className="pt-4 border-t border-[#E6D7B2]/15">

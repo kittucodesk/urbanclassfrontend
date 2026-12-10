@@ -11,6 +11,10 @@ const enquirySchema = z.object({
   message: z.string().trim().min(5, 'Please share a brief note about your requirements.'),
   propertySlug: z.string().trim().optional(),
   propertyTitle: z.string().trim().optional(),
+  consent: z.boolean().refine((val) => val === true, {
+    message: 'Please confirm consent so our advisory team can respond to your enquiry.',
+  }),
+  website: z.string().optional().default(''),
 })
 
 export async function POST(request: NextRequest) {
@@ -26,6 +30,11 @@ export async function POST(request: NextRequest) {
         },
         { status: 400 }
       )
+    }
+
+    // Honeypot spam protection
+    if (parsed.data.website && parsed.data.website.trim().length > 0) {
+      return NextResponse.json({ ok: true, referenceId: 'UCP-FILTERED' }, { status: 200 })
     }
 
     const referenceId = `UCP-${Date.now().toString(36).toUpperCase()}`

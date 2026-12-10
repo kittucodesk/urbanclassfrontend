@@ -2,7 +2,7 @@ import type { Metadata } from 'next'
 import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
-import { ArrowUpRight, Mail, MessageCircle } from 'lucide-react'
+import { ArrowUpRight, Mail, MapPin, MessageCircle } from 'lucide-react'
 import { Shell } from '@/components/site/chrome'
 import { Intro } from '@/components/site/discovery'
 import { EnquiryForm } from '@/components/site/enquiry-form'
@@ -21,6 +21,8 @@ const SECTION_TITLES: Record<string, string> = {
   contact: 'Contact & Private Consultation',
   'privacy-policy': 'Privacy Policy',
   terms: 'Terms & Conditions',
+  'cookie-policy': 'Cookie Policy',
+  disclaimer: 'Website Disclaimer',
 }
 
 export async function generateMetadata({
@@ -34,12 +36,22 @@ export async function generateMetadata({
   return { title }
 }
 
+const ABOUT_PILLARS = [
+  { num: '01', title: 'Understand.', text: 'Listening carefully to your lifestyle, architectural preferences, and long-term horizon before presenting a single option.' },
+  { num: '02', title: 'Curate.', text: 'Filtering the market to residences with enduring proportion, natural light, and strong neighbourhood fundamentals.' },
+  { num: '03', title: 'Advise.', text: 'Providing candid, market-led perspective on pricing, masterplan evolution, and developer delivery records.' },
+  { num: '04', title: 'Deliver.', text: 'Managing private viewings, negotiation, and transfer coordination with discretion from first conversation to handover.' },
+]
+
 export default async function SectionPage({
   params,
+  searchParams,
 }: {
   params: Promise<{ section: string }>
+  searchParams: Promise<{ type?: string; location?: string; status?: string }>
 }) {
   const { section } = await params
+  const query = await searchParams
 
   if (section === 'buy' || section === 'rent') {
     const category = section === 'buy' ? 'Buy' : 'Rent'
@@ -53,6 +65,14 @@ export default async function SectionPage({
         new Set(allPublished.map((p) => p.data.developer).filter((d): d is string => Boolean(d)))
       ).sort(),
     }
+
+    const initialType = query.type || ''
+    const initialLocation = query.location || ''
+    const initialFiltered = allPublished.filter(
+      (p) =>
+        (!initialType || p.data.type.toLowerCase() === initialType.toLowerCase()) &&
+        (!initialLocation || p.data.location.toLowerCase().includes(initialLocation.toLowerCase()))
+    )
 
     return (
       <Shell>
@@ -72,15 +92,17 @@ export default async function SectionPage({
             }
             description={
               category === 'Buy'
-                ? 'A curated collection of waterfront villas, architectural penthouses, and private residences across Dubai.'
+                ? 'A curated collection of waterfront villas, architectural penthouses, townhouses, and private residences across Dubai.'
                 : 'Turnkey villas and full-floor residences available for long-term private leasing.'
             }
           />
           <PropertySearch
             initialCategory={category}
-            initialItems={allPublished.slice(0, 6)}
-            initialTotal={allPublished.length}
+            initialItems={initialFiltered.slice(0, 6)}
+            initialTotal={initialFiltered.length}
             initialFacets={facets}
+            initialType={initialType}
+            initialLocation={initialLocation}
           />
         </div>
       </Shell>
@@ -102,18 +124,18 @@ export default async function SectionPage({
             description="Selected architectural developments across Dubai’s premier waterfront and master-planned districts."
           />
 
-          <div className="pt-16 space-y-16">
+          <div className="pt-16 space-y-16" id="developers">
             {projects.map((project, index) => {
               const p = project.data
               const reversed = index % 2 === 1
               return (
                 <article
                   key={project.slug}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-[#090A0B]/12"
+                  className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-[#171716]/12"
                 >
                   <Link
                     href={`/off-plan/${project.slug}`}
-                    className={`editorial-image-wrap relative block h-[320px] md:h-[440px] lg:col-span-7 bg-[#E6D7B2]/30 ${
+                    className={`editorial-image-wrap relative block h-[320px] md:h-[440px] lg:col-span-7 bg-[#E8DFD0] ${
                       reversed ? 'lg:order-2' : ''
                     }`}
                   >
@@ -131,12 +153,12 @@ export default async function SectionPage({
                       <span>{p.completion}</span>
                     </div>
                     <Link href={`/off-plan/${project.slug}`} className="block group">
-                      <h2 className="font-serif text-4xl text-[#090A0B] group-hover:text-[#C5A253] transition-colors">
+                      <h2 className="font-serif text-4xl text-[#171716] group-hover:text-[#C5A253] transition-colors">
                         {p.title}
                       </h2>
                     </Link>
                     <p className="text-[14px] text-[#77736B] leading-relaxed">{p.description}</p>
-                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#090A0B]/12 text-[12px]">
+                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#171716]/12 text-[12px]">
                       <div>
                         <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
                           DEVELOPER
@@ -165,7 +187,7 @@ export default async function SectionPage({
                     <div className="pt-2">
                       <Link
                         href={`/off-plan/${project.slug}`}
-                        className="inline-flex items-center gap-4 px-6 py-3.5 bg-[#090A0B] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#090A0B] transition-colors"
+                        className="inline-flex items-center gap-4 px-6 py-3.5 bg-[#171716] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#090A0B] transition-colors"
                       >
                         EXPLORE DEVELOPMENT <ArrowUpRight size={15} />
                       </Link>
@@ -207,7 +229,7 @@ export default async function SectionPage({
                 p.data.location.toLowerCase().includes(community.data.title.toLowerCase())
               ).length
               return (
-                <article key={community.slug} className="group border-b border-[#090A0B]/12 pb-10">
+                <article key={community.slug} className="group border-b border-[#171716]/12 pb-10">
                   <Link
                     href={`/communities/${community.slug}`}
                     className="editorial-image-wrap relative block h-[320px] md:h-[380px] bg-[#090A0B]"
@@ -231,7 +253,7 @@ export default async function SectionPage({
                         {community.data.location}
                       </p>
                       <Link href={`/communities/${community.slug}`}>
-                        <h2 className="font-serif text-3xl text-[#090A0B] group-hover:text-[#C5A253] transition-colors">
+                        <h2 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253] transition-colors">
                           {community.data.title}
                         </h2>
                       </Link>
@@ -242,7 +264,7 @@ export default async function SectionPage({
                     <Link
                       href={`/communities/${community.slug}`}
                       aria-label={`Explore ${community.data.title}`}
-                      className="shrink-0 w-11 h-11 border border-[#090A0B]/20 flex items-center justify-center group-hover:bg-[#090A0B] group-hover:text-[#F4F0E8] transition-colors"
+                      className="shrink-0 w-11 h-11 border border-[#171716]/20 flex items-center justify-center group-hover:bg-[#171716] group-hover:text-[#F4F0E8] transition-colors"
                     >
                       <ArrowUpRight size={17} />
                     </Link>
@@ -259,21 +281,21 @@ export default async function SectionPage({
   if (section === 'about') {
     return (
       <Shell>
-        <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] pb-28">
+        {/* 01 Hero */}
+        <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] pb-20">
           <Intro
             eyebrow="ABOUT URBAN CLASS"
             title={
               <>
-                Beyond property.
-                <br />
-                <em className="text-[#77736B]">A class above.</em>
+                DEFINED BY <em className="text-[#77736B]">DISTINCTION.</em>
               </>
             }
             description="An independent Dubai real estate advisory built on architectural judgement, discretion, and long-term client relationships."
           />
 
-          <div className="pt-16 grid grid-cols-1 lg:grid-cols-12 gap-14 items-center">
-            <div className="lg:col-span-6 relative h-[420px] md:h-[580px] bg-[#090A0B]">
+          {/* 02 Our Story */}
+          <div className="pt-16 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-14 items-center border-b border-[#171716]/12">
+            <div className="lg:col-span-6 relative h-[420px] md:h-[560px] bg-[#090A0B]">
               <Image
                 src="/images/advisory-lounge.jpg"
                 alt="Urban Class Properties private client lounge"
@@ -284,42 +306,116 @@ export default async function SectionPage({
               />
             </div>
 
-            <div className="lg:col-span-6 space-y-6 relative">
-              <div className="opacity-10 pointer-events-none mb-4">
-                <UcMonogram className="w-16 h-16" strokeColor="#C5A253" textColor="#090A0B" />
+            <div className="lg:col-span-6 space-y-6">
+              <div className="opacity-15 pointer-events-none">
+                <UcMonogram className="w-12 h-12" strokeColor="#C5A253" textColor="#171716" />
               </div>
               <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold">
-                OUR PERSPECTIVE
+                OUR STORY
               </p>
-              <h2 className="font-serif text-4xl md:text-5xl text-[#090A0B] leading-tight">
-                Private wealth standards for residential real estate.
+              <h2 className="font-serif text-4xl md:text-5xl text-[#171716] leading-tight">
+                MORE THAN PROPERTY.
+                <br />
+                <em className="text-[#77736B]">A PERSPECTIVE.</em>
               </h2>
               <p className="text-[15px] text-[#77736B] leading-[1.9]">
-                Urban Class Properties was established to offer an alternative to transactional property
-                portals. We represent buyers, tenants, and sellers across Dubai’s most established coastal
-                and master-planned communities with measured, objective advice.
+                Urban Class Properties was established to offer a considered alternative to high-volume
+                property portals. We represent buyers, tenants, and sellers across Dubai’s coastal islands
+                and master-planned estates with measured, objective counsel.
               </p>
               <p className="text-[15px] text-[#77736B] leading-[1.9]">
-                Every property mandate begins with architectural scrutiny: natural light, proportion,
-                orientation, and enduring neighbourhood fundamentals. Whether sourcing a primary residence
-                or allocating capital into a boutique off-plan development, our counsel remains personal
-                from first conversation to handover.
+                Every mandate begins with architectural scrutiny—natural light, proportion, orientation,
+                and enduring neighbourhood fundamentals—ensuring our clients step into addresses of real
+                substance.
               </p>
-              <div className="pt-4 flex flex-wrap gap-6">
-                <Link
-                  href="/team"
-                  className="inline-flex items-center gap-4 px-7 py-4 bg-[#090A0B] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#090A0B] transition-colors"
-                >
-                  MEET OUR TEAM <ArrowUpRight size={15} />
-                </Link>
-                <Link
-                  href="/contact"
-                  className="inline-flex items-center gap-4 px-7 py-4 border border-[#090A0B]/25 text-[10px] font-semibold tracking-[0.2em] uppercase hover:border-[#C5A253] transition-colors"
-                >
-                  ARRANGE A CONSULTATION <ArrowUpRight size={15} />
-                </Link>
-              </div>
             </div>
+          </div>
+
+          {/* 03 Our Philosophy & 04 Our Approach */}
+          <div id="approach" className="py-24 border-b border-[#171716]/12">
+            <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 mb-14 items-end">
+              <div className="lg:col-span-7">
+                <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                  OUR APPROACH
+                </p>
+                <h2 className="font-serif text-4xl md:text-5xl text-[#171716]">
+                  Four pillars of <em className="text-[#77736B]">private advisory.</em>
+                </h2>
+              </div>
+              <p className="lg:col-span-5 text-[14px] text-[#77736B] leading-relaxed">
+                Exceptional property selection, personalised service, clear market understanding, and
+                lasting client relationships.
+              </p>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {ABOUT_PILLARS.map((pillar) => (
+                <div key={pillar.num} className="p-8 bg-white border border-[#171716]/10 space-y-4">
+                  <span className="font-serif text-3xl text-[#C5A253] block">{pillar.num}.</span>
+                  <h3 className="font-serif text-3xl text-[#171716]">{pillar.title}</h3>
+                  <p className="text-[13px] text-[#77736B] leading-relaxed">{pillar.text}</p>
+                </div>
+              ))}
+            </div>
+          </div>
+
+          {/* 05 Team Preview */}
+          <div className="py-24 border-b border-[#171716]/12">
+            <div className="flex flex-col md:flex-row md:items-end justify-between gap-6 mb-12">
+              <div>
+                <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                  OUR TEAM
+                </p>
+                <h2 className="font-serif text-4xl md:text-5xl text-[#171716]">
+                  Senior <em className="text-[#77736B]">advisors.</em>
+                </h2>
+              </div>
+              <Link
+                href="/team"
+                className="inline-flex items-center gap-3 pb-1.5 border-b border-[#C5A253] text-[10px] font-semibold tracking-[0.2em] uppercase"
+              >
+                VIEW FULL DIRECTORY <ArrowUpRight size={14} />
+              </Link>
+            </div>
+            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8">
+              {TEAM_MEMBERS.map((m) => (
+                <Link key={m.slug} href={`/team/${m.slug}`} className="group space-y-4">
+                  <div className="editorial-image-wrap relative h-72 bg-[#090A0B]">
+                    <Image src={m.image} alt={m.name} fill sizes="25vw" className="object-cover" />
+                  </div>
+                  <div>
+                    <p className="text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
+                      {m.role}
+                    </p>
+                    <h3 className="font-serif text-2xl text-[#171716] group-hover:text-[#C5A253] mt-1">
+                      {m.name}
+                    </h3>
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </div>
+
+          {/* 06 Commitment & 07 Contact CTA */}
+          <div className="mt-20 bg-[#090A0B] text-[#F4F0E8] p-10 md:p-16 flex flex-col lg:flex-row lg:items-center justify-between gap-10">
+            <div className="space-y-4 max-w-2xl">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold">
+                OUR COMMITMENT
+              </p>
+              <h2 className="font-serif text-4xl md:text-5xl">
+                EXCELLENCE IN <em className="text-[#E6D7B2]">EVERY ADDRESS.</em>
+              </h2>
+              <p className="text-[14px] text-[#77736B] leading-relaxed">
+                Speak with our Dubai private office to discuss your acquisition, leasing, or off-plan
+                requirements in confidence.
+              </p>
+            </div>
+            <Link
+              href="/contact"
+              className="inline-flex items-center gap-4 px-8 py-4 bg-[#C5A253] text-[#090A0B] text-[10px] font-semibold tracking-[0.22em] uppercase shrink-0 self-start lg:self-center"
+            >
+              START A CONVERSATION <ArrowUpRight size={15} />
+            </Link>
           </div>
         </div>
       </Shell>
@@ -342,8 +438,11 @@ export default async function SectionPage({
 
           <div className="pt-16 grid grid-cols-1 md:grid-cols-2 gap-12">
             {TEAM_MEMBERS.map((member) => (
-              <article key={member.slug} className="border-b border-[#090A0B]/12 pb-12 space-y-6">
-                <div className="editorial-image-wrap relative h-[320px] md:h-[380px] bg-[#090A0B]">
+              <article key={member.slug} className="border-b border-[#171716]/12 pb-12 space-y-6">
+                <Link
+                  href={`/team/${member.slug}`}
+                  className="editorial-image-wrap relative block h-[320px] md:h-[380px] bg-[#090A0B]"
+                >
                   <Image
                     src={member.image}
                     alt={member.name}
@@ -351,28 +450,38 @@ export default async function SectionPage({
                     sizes="(max-width: 768px) 100vw, 48vw"
                     className="object-cover"
                   />
-                </div>
+                </Link>
                 <div className="space-y-3">
                   <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                     {member.role}
                   </p>
-                  <h2 className="font-serif text-3xl text-[#090A0B]">{member.name}</h2>
-                  <p className="text-[12px] text-[#090A0B]/70 font-medium">
+                  <Link href={`/team/${member.slug}`} className="block group">
+                    <h2 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253]">
+                      {member.name}
+                    </h2>
+                  </Link>
+                  <p className="text-[12px] text-[#171716]/70 font-medium">
                     Focus: {member.specialty} · Languages: {member.languages.join(', ')}
                   </p>
                   <p className="text-[14px] text-[#77736B] leading-relaxed">{member.bio}</p>
-                  <div className="pt-3 flex flex-wrap gap-5 text-[10px] tracking-[0.18em] uppercase font-semibold">
+                  <div className="pt-3 flex flex-wrap items-center gap-6 text-[10px] tracking-[0.18em] uppercase font-semibold">
+                    <Link
+                      href={`/team/${member.slug}`}
+                      className="inline-flex items-center gap-2 text-[#171716] hover:text-[#C5A253]"
+                    >
+                      VIEW PROFILE <ArrowUpRight size={14} className="text-[#C5A253]" />
+                    </Link>
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex items-center gap-2 text-[#090A0B] hover:text-[#C5A253]"
+                      className="inline-flex items-center gap-2 text-[#77736B] hover:text-[#171716]"
                     >
-                      <Mail size={14} className="text-[#C5A253]" /> Email Advisor
+                      <Mail size={14} className="text-[#C5A253]" /> Email
                     </a>
                     <a
                       href={getWhatsAppUrl(`Hello ${member.name}, I would like to arrange a consultation.`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-[#090A0B] hover:text-[#C5A253]"
+                      className="inline-flex items-center gap-2 text-[#77736B] hover:text-[#171716]"
                     >
                       <MessageCircle size={14} className="text-[#C5A253]" /> WhatsApp
                     </a>
@@ -394,10 +503,10 @@ export default async function SectionPage({
             eyebrow="CONTACT"
             title={
               <>
-                Let&apos;s discuss <em className="text-[#77736B]">your next move.</em>
+                LET&apos;S START A <em className="text-[#77736B]">CONVERSATION.</em>
               </>
             }
-            description="Whether acquiring, leasing, or positioning an exceptional residence, every engagement begins with a confidential conversation."
+            description="Whether you are exploring Dubai’s property market, seeking an exceptional residence or considering your next investment, our team is here to assist."
           />
 
           <div className="pt-16 grid grid-cols-1 lg:grid-cols-12 gap-14 items-start">
@@ -415,10 +524,23 @@ export default async function SectionPage({
                 <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                   DIFC PRIVATE OFFICE
                 </p>
-                <p className="text-[#090A0B] font-medium">{BRAND.address}</p>
+                <p className="text-[#171716] font-medium flex items-start gap-2">
+                  <MapPin size={16} className="text-[#C5A253] mt-0.5 shrink-0" />
+                  <span>{BRAND.address}</span>
+                </p>
                 <p>Telephone: {BRAND.phone}</p>
                 <p>Email: {BRAND.email}</p>
-                <p className="text-[12px] pt-2 border-t border-[#090A0B]/12">{BRAND.reraNote}</p>
+                <p>Business Hours: Monday – Saturday, 09:00 – 19:00 GST</p>
+                <div className="pt-3 border-t border-[#171716]/12">
+                  <a
+                    href={`https://maps.google.com/?q=${encodeURIComponent(BRAND.address)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253]"
+                  >
+                    OPEN OFFICE IN GOOGLE MAPS <ArrowUpRight size={14} />
+                  </a>
+                </div>
               </div>
             </div>
 
@@ -435,29 +557,126 @@ export default async function SectionPage({
     )
   }
 
-  if (section === 'privacy-policy' || section === 'terms') {
-    const isPrivacy = section === 'privacy-policy'
+  if (
+    section === 'privacy-policy' ||
+    section === 'terms' ||
+    section === 'cookie-policy' ||
+    section === 'disclaimer'
+  ) {
+    const legalContent: Record<
+      string,
+      { eyebrow: string; title: string; effective: string; sections: { heading: string; body: string }[] }
+    > = {
+      'privacy-policy': {
+        eyebrow: 'LEGAL / PRIVACY POLICY',
+        title: 'Privacy Policy.',
+        effective: 'Effective Date: December 2026',
+        sections: [
+          {
+            heading: '1. Introduction',
+            body: 'Urban Class Properties respects client confidentiality and is committed to protecting personal information collected through this website in accordance with applicable UAE and Dubai data protection standards.',
+          },
+          {
+            heading: '2. Information We Collect',
+            body: 'We collect personal information you voluntarily submit through enquiry forms—including your full name, email address, telephone number, property preferences, and message—as well as essential technical session data required for site functionality.',
+          },
+          {
+            heading: '3. Cookies & Tracking Technologies',
+            body: 'Essential cookies support core functionality such as shortlist persistence and consent state. Optional analytics or marketing cookies are activated only where you have provided explicit consent via our cookie preference controls.',
+          },
+          {
+            heading: '4. How Information Is Used & Shared',
+            body: 'Submitted details are used strictly to respond to property enquiries, arrange private viewings, and provide requested advisory services. We do not sell personal data to third parties. Information may be shared with authorised service providers or regulatory bodies where required by UAE law.',
+          },
+          {
+            heading: '5. Storage, Retention & Your Rights',
+            body: 'Personal data is stored with appropriate technical and organisational safeguards and retained only for as long as necessary to fulfil advisory purposes or legal obligations. You may request access, correction, or deletion of your personal data at any time.',
+          },
+          {
+            heading: '6. Contact & Policy Updates',
+            body: `For privacy requests or questions regarding updates to this policy, please contact ${BRAND.email}. Note: This legal template should be reviewed by an authorised legal representative prior to final regulatory publication.`,
+          },
+        ],
+      },
+      terms: {
+        eyebrow: 'LEGAL / TERMS & CONDITIONS',
+        title: 'Terms & Conditions.',
+        effective: 'Effective Date: December 2026',
+        sections: [
+          {
+            heading: '1. Acceptance & Website Usage',
+            body: 'By accessing this website, you agree to use its content solely for lawful personal or prospective property evaluation purposes and not to reproduce, scrape, or redistribute materials without written consent.',
+          },
+          {
+            heading: '2. Property Information, Photographs & Pricing',
+            body: 'All property descriptions, architectural specifications, floor areas, photographs, and guide prices are presented for informational purposes only and remain subject to change, prior sale or lease, and formal contract documentation.',
+          },
+          {
+            heading: '3. Intellectual Property',
+            body: 'All Urban Class Properties branding, the UC monogram, editorial copy, and curated visual assets remain the intellectual property of Urban Class Properties or its respective licensors.',
+          },
+          {
+            heading: '4. Limitation of Liability & Third-Party Links',
+            body: 'Urban Class Properties makes no warranty regarding uninterrupted availability or third-party external websites linked from this platform and shall not be liable for indirect losses arising from reliance on indicative listing content.',
+          },
+          {
+            heading: '5. Governing Law & Jurisdiction',
+            body: `These terms are governed by the applicable laws of the Emirate of Dubai and the United Arab Emirates. Questions may be directed to ${BRAND.email}.`,
+          },
+        ],
+      },
+      'cookie-policy': {
+        eyebrow: 'LEGAL / COOKIE POLICY',
+        title: 'Cookie Policy.',
+        effective: 'Effective Date: December 2026',
+        sections: [
+          {
+            heading: '1. What Cookies Are',
+            body: 'Cookies and local storage entries are small files placed on your device to preserve preferences, remember shortlisted residences, and support reliable website performance.',
+          },
+          {
+            heading: '2. Categories of Cookies',
+            body: 'Essential cookies are required for core navigation, shortlist storage, and recording your consent choice. Analytics and marketing cookies remain inactive unless explicitly accepted through our cookie preferences banner.',
+          },
+          {
+            heading: '3. Managing Preferences',
+            body: `You can adjust or withdraw non-essential cookie consent at any time via your browser settings or by clearing site data. For assistance, contact ${BRAND.email}.`,
+          },
+        ],
+      },
+      disclaimer: {
+        eyebrow: 'LEGAL / WEBSITE DISCLAIMER',
+        title: 'Website Disclaimer.',
+        effective: 'Effective Date: December 2026',
+        sections: [
+          {
+            heading: '1. General Information Only',
+            body: 'Content published on the Urban Class Properties website—including market insights, community guides, and property briefs—is provided for general informational purposes and does not constitute financial, tax, or legal advice.',
+          },
+          {
+            heading: '2. Indicative Pricing, Availability & Off-Plan Schedules',
+            body: 'Guide prices, completion dates, and off-plan payment schedules are indicative and subject to developer updates, Dubai Land Department registration, and executed sale and purchase agreements.',
+          },
+          {
+            heading: '3. No Guarantee of Returns',
+            body: `Real estate values and rental yields fluctuate with market conditions; no representation or guarantee of future capital appreciation or investment return is implied. Enquiries may be directed to ${BRAND.email}.`,
+          },
+        ],
+      },
+    }
+
+    const doc = legalContent[section]
     return (
       <Shell>
-        <div className="max-w-4xl mx-auto px-6 py-20 space-y-8">
-          <Intro
-            eyebrow={isPrivacy ? 'PRIVACY POLICY' : 'TERMS & CONDITIONS'}
-            title={isPrivacy ? 'Privacy Policy.' : 'Terms & Conditions.'}
-            description="Urban Class Properties — Dubai, United Arab Emirates."
-          />
-          <div className="space-y-5 text-[15px] text-[#77736B] leading-[1.9]">
-            <p>
-              {isPrivacy
-                ? 'Urban Class Properties respects client confidentiality and processes personal contact details solely for responding to property enquiries, arranging private viewings, and fulfilling advisory mandates in accordance with applicable UAE data protection standards.'
-                : 'Property details, floor areas, guide prices, and off-plan payment schedules presented on this website are provided for informational purposes and remain subject to formal contract documentation, developer terms, and Dubai Land Department registration.'}
-            </p>
-            <p>
-              For any questions regarding these terms or your data rights, please contact{' '}
-              <a href={`mailto:${BRAND.email}`} className="text-[#090A0B] underline underline-offset-4">
-                {BRAND.email}
-              </a>
-              .
-            </p>
+        <div className="max-w-4xl mx-auto px-6 py-16 md:py-24 space-y-10">
+          <Intro eyebrow={doc.eyebrow} title={doc.title} description={doc.effective} />
+          <div className="space-y-8 pt-4">
+            {doc.sections.map((s) => (
+              <section key={s.heading} className="space-y-3 pb-6 border-b border-[#171716]/10">
+                <h2 className="font-serif text-2xl md:text-3xl text-[#171716]">{s.heading}</h2>
+                <p className="text-[15px] text-[#77736B] leading-[1.9]">{s.body}</p>
+              </section>
+            ))}
           </div>
         </div>
       </Shell>

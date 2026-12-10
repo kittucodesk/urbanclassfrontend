@@ -1,5 +1,6 @@
 import type { MetadataRoute } from 'next'
 import { cms } from '@/lib/cms'
+import { TEAM_MEMBERS } from '@/lib/site-data'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
   const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://urbanclassproperties.ae'
@@ -21,8 +22,11 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     '/about',
     '/team',
     '/contact',
+    '/shortlist',
     '/privacy-policy',
     '/terms',
+    '/cookie-policy',
+    '/disclaimer',
   ].map((route) => ({
     url: `${baseUrl}${route}`,
     lastModified: new Date(),
@@ -41,6 +45,10 @@ export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
     ...journal
       .filter((e) => e.data.status === 'published')
       .map((e) => ({ url: `${baseUrl}/insights/${e.slug}`, lastModified: new Date() })),
+    ...TEAM_MEMBERS.map((m) => ({
+      url: `${baseUrl}/team/${m.slug}`,
+      lastModified: new Date(),
+    })),
   ]
 
   return [...staticRoutes, ...dynamicRoutes]

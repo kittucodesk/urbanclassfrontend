@@ -2,16 +2,25 @@ import { NextRequest, NextResponse } from 'next/server'
 import { cms } from '@/lib/cms'
 import { parseNumericPrice } from '@/lib/site-data'
 
+function parseSizeSqFt(size: string, sizeNumeric?: number): number {
+  if (typeof sizeNumeric === 'number' && !Number.isNaN(sizeNumeric)) return sizeNumeric
+  const digits = size.replace(/[^0-9]/g, '')
+  return digits ? Number(digits) : 0
+}
+
 export async function GET(request: NextRequest) {
   try {
     const { searchParams } = request.nextUrl
     const category = searchParams.get('category') || ''
     const type = searchParams.get('type') || ''
     const location = searchParams.get('location') || ''
+    const query = searchParams.get('q') || ''
     const minPrice = Number(searchParams.get('minPrice') || '0')
     const maxPrice = Number(searchParams.get('maxPrice') || '0')
+    const minSize = Number(searchParams.get('minSize') || '0')
     const beds = Number(searchParams.get('beds') || '0')
     const baths = Number(searchParams.get('baths') || '0')
+    const furnishing = searchParams.get('furnishing') || ''
     const developer = searchParams.get('developer') || ''
     const completionStatus = searchParams.get('completionStatus') || ''
     const sort = searchParams.get('sort') || 'featured'
@@ -36,14 +45,24 @@ export async function GET(request: NextRequest) {
 
     let filtered = categoryScoped.filter((entry) => {
       const p = entry.data
-      const numeric = parseNumericPrice(p.price, p.priceNumeric)
+      const numericPrice = parseNumericPrice(p.price, p.priceNumeric)
+      const numericSize = parseSizeSqFt(p.size, p.sizeNumeric)
 
+      if (query) {
+        const q = query.toLowerCase()
+        const hay = `${p.title} ${p.location} ${p.type} ${p.description}`.toLowerCase()
+        if (!hay.includes(q)) return false
+      }
       if (type && p.type.toLowerCase() !== type.toLowerCase()) return false
       if (location && !p.location.toLowerCase().includes(location.toLowerCase())) return false
-      if (minPrice > 0 && numeric < minPrice) return false
-      if (maxPrice > 0 && numeric > maxPrice) return false
+      if (minPrice > 0 && numericPrice < minPrice) return false
+      if (maxPrice > 0 && numericPrice > maxPrice) return false
+      if (minSize > 0 && numericSize < minSize) return false
       if (beds > 0 && p.bedrooms < beds) return false
       if (baths > 0 && p.bathrooms < baths) return false
+      if (furnishing && (p.furnishing || 'Unfurnished').toLowerCase() !== furnishing.toLowerCase()) {
+        return false
+      }
       if (developer && (p.developer || '').toLowerCase() !== developer.toLowerCase()) return false
       if (
         completionStatus &&
