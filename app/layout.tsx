@@ -2,7 +2,6 @@ import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Manrope } from 'next/font/google'
 import { CookieBanner } from '@/components/site/cookie-banner'
 import { ShortlistProvider } from '@/components/site/shortlist-provider'
-import { WhatsAppFloat } from '@/components/site/whatsapp-float'
 import './globals.css'
 
 const cormorant = Cormorant_Garamond({
@@ -51,7 +50,6 @@ export default function RootLayout({
       <body className="font-sans antialiased bg-[#F4F0E8] text-[#171716]">
         <ShortlistProvider>
           {children}
-          <WhatsAppFloat />
           <CookieBanner />
         </ShortlistProvider>
       </body>

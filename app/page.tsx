@@ -8,7 +8,6 @@ import {
   HomeJournal,
   HomeOffPlan,
   HomePageFooter,
-  HomeSignatureExperience,
 } from '@/components/site/home-sections'
 import { cms } from '@/lib/cms'
 
@@ -29,11 +28,10 @@ export default async function Home() {
     <main className="bg-[#090A0B]">
       <HomeHero />
       <HomeIntroduction />
-      <HomeCollection properties={properties} projects={projects} />
-      <HomeDestinations communities={communities} properties={properties} />
+      <HomeCollection properties={properties} />
+      <HomeDestinations communities={communities} />
       <HomeOffPlan projects={projects} />
       <HomeDifference />
-      <HomeSignatureExperience />
       <HomeJournal articles={articles} />
       <HomeConsultation />
       <HomePageFooter />
