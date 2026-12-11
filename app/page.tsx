@@ -1,13 +1,14 @@
 import {
-  HomeCollection,
+  HomeBrandIntro,
   HomeConsultation,
-  HomeDestinations,
-  HomeDifference,
+  HomeExploreDubai,
+  HomeFeaturedProperties,
   HomeHero,
-  HomeIntroduction,
-  HomeJournal,
+  HomeInsights,
+  HomeLifestyleArchitecture,
   HomeOffPlan,
   HomePageFooter,
+  HomeWhyUrbanClass,
 } from '@/components/site/home-sections'
 import { cms } from '@/lib/cms'
 
@@ -24,15 +25,19 @@ export default async function Home() {
   const projects = allProjects.filter((p) => p.data.status === 'published')
   const articles = allJournal.filter((a) => a.data.status === 'published')
 
+  const locations = Array.from(new Set(properties.map((p) => p.data.location))).sort()
+  const types = Array.from(new Set(properties.map((p) => p.data.type))).sort()
+
   return (
-    <main className="bg-[#090A0B]">
-      <HomeHero />
-      <HomeIntroduction />
-      <HomeCollection properties={properties} />
-      <HomeDestinations communities={communities} />
+    <main className="bg-[#111111]">
+      <HomeHero locations={locations} types={types} />
+      <HomeFeaturedProperties properties={properties} />
+      <HomeExploreDubai communities={communities} />
       <HomeOffPlan projects={projects} />
-      <HomeDifference />
-      <HomeJournal articles={articles} />
+      <HomeBrandIntro />
+      <HomeLifestyleArchitecture />
+      <HomeWhyUrbanClass />
+      <HomeInsights articles={articles} />
       <HomeConsultation />
       <HomePageFooter />
     </main>

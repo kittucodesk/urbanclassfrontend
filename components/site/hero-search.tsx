@@ -1,0 +1,138 @@
+'use client'
+
+import React, { useState } from 'react'
+import { useRouter } from 'next/navigation'
+import { ArrowRight, MapPin, Search } from 'lucide-react'
+
+const TABS = [
+  { key: 'buy', label: 'Buy' },
+  { key: 'rent', label: 'Rent' },
+  { key: 'off-plan', label: 'Off-Plan' },
+] as const
+
+const LOCATIONS = [
+  'Palm Jumeirah',
+  'Downtown Dubai',
+  'Dubai Hills Estate',
+  'Emirates Hills',
+  'Dubai Marina',
+  'Jumeirah Bay Island',
+  'District One',
+  'Dubai Creek Harbour',
+]
+
+const TYPES = ['Villa', 'Penthouse', 'Apartment', 'Townhouse']
+
+export function HeroSearch({
+  locations = LOCATIONS,
+  types = TYPES,
+}: {
+  locations?: string[]
+  types?: string[]
+}) {
+  const router = useRouter()
+  const [mode, setMode] = useState<'buy' | 'rent' | 'off-plan'>('buy')
+  const [location, setLocation] = useState('')
+  const [type, setType] = useState('')
+
+  function handleSubmit(e: React.FormEvent) {
+    e.preventDefault()
+    if (mode === 'off-plan') {
+      router.push('/off-plan')
+      return
+    }
+    const params = new URLSearchParams()
+    if (location) params.set('location', location)
+    if (type) params.set('type', type)
+    const qs = params.toString()
+    router.push(qs ? `/${mode}?${qs}` : `/${mode}`)
+  }
+
+  return (
+    <div className="w-full max-w-5xl bg-[#111111]/90 backdrop-blur-md border border-white/15">
+      <div className="flex border-b border-white/10">
+        {TABS.map((tab) => {
+          const active = mode === tab.key
+          return (
+            <button
+              key={tab.key}
+              type="button"
+              onClick={() => setMode(tab.key)}
+              className={`px-6 py-3 text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors cursor-pointer ${
+                active
+                  ? 'bg-[#C5A253] text-[#111111]'
+                  : 'text-[#E8DFD0]/75 hover:text-white'
+              }`}
+            >
+              {tab.label}
+            </button>
+          )
+        })}
+      </div>
+
+      <form
+        onSubmit={handleSubmit}
+        className="grid grid-cols-1 md:grid-cols-12 items-stretch divide-y md:divide-y-0 md:divide-x divide-white/10"
+      >
+        <div className="md:col-span-5 px-5 py-4 flex flex-col justify-center">
+          <label
+            htmlFor="hero-location"
+            className="text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold mb-1.5 flex items-center gap-1.5"
+          >
+            <MapPin size={11} /> LOCATION
+          </label>
+          <select
+            id="hero-location"
+            value={location}
+            onChange={(e) => setLocation(e.target.value)}
+            disabled={mode === 'off-plan'}
+            className="bg-transparent text-[13px] text-white focus:outline-none disabled:opacity-50"
+          >
+            <option value="" className="bg-[#111111] text-white">
+              {mode === 'off-plan' ? 'All Dubai Developments' : 'All Dubai Locations'}
+            </option>
+            {locations.map((loc) => (
+              <option key={loc} value={loc} className="bg-[#111111] text-white">
+                {loc}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <div className="md:col-span-4 px-5 py-4 flex flex-col justify-center">
+          <label
+            htmlFor="hero-type"
+            className="text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold mb-1.5"
+          >
+            PROPERTY TYPE
+          </label>
+          <select
+            id="hero-type"
+            value={type}
+            onChange={(e) => setType(e.target.value)}
+            disabled={mode === 'off-plan'}
+            className="bg-transparent text-[13px] text-white focus:outline-none disabled:opacity-50"
+          >
+            <option value="" className="bg-[#111111] text-white">
+              All Property Types
+            </option>
+            {types.map((t) => (
+              <option key={t} value={t} className="bg-[#111111] text-white">
+                {t}
+              </option>
+            ))}
+          </select>
+        </div>
+
+        <button
+          type="submit"
+          className="md:col-span-3 px-6 py-4 bg-white text-[#111111] hover:bg-[#C5A253] transition-colors flex items-center justify-center gap-3 text-[10px] font-semibold tracking-[0.22em] uppercase cursor-pointer"
+        >
+          <Search size={14} />
+          SEARCH
+          <ArrowRight size={14} />
+        </button>
+      </form>
+    </div>
+  )
+}

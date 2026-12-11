@@ -120,9 +120,9 @@ export function Header({ dark = false }: { dark?: boolean }) {
 
   const headerSurface = dark
     ? scrolled || activeMega
-      ? 'bg-[#090A0B]/95 backdrop-blur-md border-[#E6D7B2]/15 text-[#F4F0E8]'
-      : 'bg-transparent border-[#E6D7B2]/15 text-[#F4F0E8]'
-    : 'bg-[#F4F0E8]/95 backdrop-blur-md border-[#171716]/12 text-[#171716]'
+      ? 'bg-[#111111]/95 backdrop-blur-md border-white/12 text-white'
+      : 'bg-transparent border-white/12 text-white'
+    : 'bg-[#F4F0E8]/95 backdrop-blur-md border-[#111111]/12 text-[#111111]'
 
   return (
     <>
@@ -132,13 +132,13 @@ export function Header({ dark = false }: { dark?: boolean }) {
           dark ? 'fixed top-0 left-0 right-0' : 'sticky top-0'
         } z-40 w-full border-b transition-colors duration-300 ${headerSurface}`}
       >
-        <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] h-20 md:h-24 flex items-center justify-between gap-4">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] h-20 flex items-center justify-between gap-4">
           <Link href="/" aria-label="Urban Class Properties home" className="shrink-0">
-            <UcWordmark dark={dark} />
+            <UcWordmark dark={dark} size="sm" />
           </Link>
 
           <nav
-            className="hidden xl:flex items-center gap-7 text-[11px] font-medium tracking-[0.14em] uppercase"
+            className="hidden xl:flex items-center gap-6 text-[11px] font-medium tracking-[0.12em] uppercase"
             aria-label="Main navigation"
           >
             <Link
@@ -174,6 +174,13 @@ export function Header({ dark = false }: { dark?: boolean }) {
               className="nav-link-editorial transition-colors hover:text-[#C5A253]"
             >
               Insights
+            </Link>
+            <Link
+              href="/contact"
+              data-active={pathname === '/contact'}
+              className="nav-link-editorial transition-colors hover:text-[#C5A253]"
+            >
+              Contact
             </Link>
           </nav>
 
@@ -415,20 +422,20 @@ export function Header({ dark = false }: { dark?: boolean }) {
 
 export function Footer() {
   return (
-    <footer className="bg-[#090A0B] text-[#F4F0E8] border-t border-[#E6D7B2]/15">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] pt-20 pb-12">
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-10 pb-16 border-b border-[#E6D7B2]/15">
+    <footer className="bg-[#111111] text-[#F4F0E8] border-t border-white/10">
+      <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] pt-14 pb-10">
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-12 gap-8 pb-12 border-b border-white/10">
           {/* Column 1 - Brand */}
-          <div className="lg:col-span-4 space-y-5">
+          <div className="lg:col-span-4 space-y-4">
             <Link href="/" aria-label="Urban Class Properties home">
-              <UcWordmark dark size="lg" />
+              <UcWordmark dark size="md" />
             </Link>
-            <p className="font-serif text-2xl md:text-3xl text-[#E6D7B2] pt-1">
-              A Class Above the Ordinary.
+            <p className="text-[12px] tracking-[0.18em] uppercase text-[#C5A253] font-medium">
+              Exceptional Living. Extraordinary Addresses.
             </p>
-            <p className="text-[13px] text-[#77736B] leading-relaxed max-w-sm">
-              An exclusive Dubai real estate advisory dedicated to architectural residences, waterfront
-              estates, and private client representation.
+            <p className="text-[13px] text-[#77736B] leading-relaxed max-w-xs">
+              An independent Dubai real estate advisory dedicated to distinguished residences and
+              private client representation.
             </p>
             <div className="pt-2 flex items-center gap-4 text-[10px] tracking-[0.18em] uppercase text-[#C5A253]">
               <a

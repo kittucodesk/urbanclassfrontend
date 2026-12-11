@@ -1,16 +1,16 @@
 @import 'tailwindcss';
 
 @theme inline {
+  --color-charcoal: #111111;
   --color-obsidian: #090a0b;
-  --color-obsidian-elevated: #121316;
   --color-champagne: #c5a253;
   --color-warm-gold: #d6b66a;
-  --color-champagne-ivory: #e6d7b2;
+  --color-champagne-ivory: #e8dfd0;
   --color-arch-white: #f4f0e8;
   --color-stone-grey: #77736b;
   --color-background: #f4f0e8;
-  --color-foreground: #090a0b;
-  --color-secondary: #e6d7b2;
+  --color-foreground: #111111;
+  --color-secondary: #e8dfd0;
   --color-accent: #c5a253;
   --color-card: #ffffff;
   --font-sans: var(--font-body);
