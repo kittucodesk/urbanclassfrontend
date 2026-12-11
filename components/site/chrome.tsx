@@ -421,7 +421,7 @@ export function Footer() {
           {/* Column 1 - Brand */}
           <div className="lg:col-span-4 space-y-5">
             <Link href="/" aria-label="Urban Class Properties home">
-              <UcWordmark dark />
+              <UcWordmark dark size="lg" />
             </Link>
             <p className="font-serif text-2xl md:text-3xl text-[#E6D7B2] pt-1">
               A Class Above the Ordinary.

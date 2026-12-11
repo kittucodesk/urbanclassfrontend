@@ -1,4 +1,5 @@
 import React from 'react'
+import Image from 'next/image'
 
 export function UcMonogram({
   className = 'w-10 h-10',
@@ -34,26 +35,36 @@ export function UcMonogram({
   )
 }
 
-export function UcWordmark({ dark = false }: { dark?: boolean }) {
+export function UcWordmark({
+  dark = false,
+  size = 'md',
+}: {
+  dark?: boolean
+  size?: 'sm' | 'md' | 'lg'
+}) {
+  const dimensions =
+    size === 'lg'
+      ? 'w-24 h-24'
+      : size === 'sm'
+      ? 'w-14 h-14'
+      : 'w-16 h-16 md:w-[68px] md:h-[68px]'
+
   return (
-    <span className="inline-flex items-center gap-3.5 group">
-      <UcMonogram
-        className="w-9 h-9 transition-transform duration-500 group-hover:scale-[1.03]"
-        strokeColor="#C5A253"
-        textColor={dark ? '#F4F0E8' : '#090A0B'}
+    <span
+      className={`inline-flex items-center justify-center overflow-hidden transition-opacity duration-300 hover:opacity-90 ${
+        dark
+          ? 'bg-transparent'
+          : 'bg-[#090A0B] p-1 border border-[#C5A253]/30'
+      }`}
+    >
+      <Image
+        src="/images/urban-class-logo.jpg"
+        alt="Urban Class Properties"
+        width={96}
+        height={96}
+        priority
+        className={`${dimensions} object-contain ${dark ? 'mix-blend-lighten' : ''}`}
       />
-      <span className="flex flex-col leading-none">
-        <span
-          className={`text-[11px] font-semibold tracking-[0.26em] uppercase ${
-            dark ? 'text-[#F4F0E8]' : 'text-[#090A0B]'
-          }`}
-        >
-          URBAN CLASS
-        </span>
-        <span className="text-[8px] font-medium tracking-[0.38em] uppercase text-[#C5A253] mt-1.5">
-          PROPERTIES
-        </span>
-      </span>
     </span>
   )
 }
@@ -61,7 +72,15 @@ export function UcWordmark({ dark = false }: { dark?: boolean }) {
 export function UcLoadingState({ label = 'CURATING RESIDENCES' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 gap-5">
-      <UcMonogram className="w-12 h-12 animate-monogram-pulse" strokeColor="#C5A253" textColor="#C5A253" />
+      <div className="animate-monogram-pulse bg-[#090A0B] p-2 border border-[#C5A253]/30">
+        <Image
+          src="/images/urban-class-logo.jpg"
+          alt="Urban Class Properties"
+          width={64}
+          height={64}
+          className="w-14 h-14 object-contain"
+        />
+      </div>
       <p className="text-[10px] tracking-[0.28em] uppercase text-[#77736B] font-semibold">{label}</p>
     </div>
   )
