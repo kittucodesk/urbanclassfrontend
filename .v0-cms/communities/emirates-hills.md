@@ -1,7 +1,7 @@
 ---
 title: Emirates Hills
 description: Dubai's premier gated golf estate, defined by sweeping plots, mature canopies, and bespoke architectural residences of rare scale.
-image: /editorial-dubai.png
+image: /images/penthouse-terrace.jpg
 location: Emirates Living, Dubai
 status: published
 highlights: Montgomerie Golf Club · 24/7 Gated Security · Oversized Plots · Lake Views

@@ -1,6 +1,6 @@
 'use client'
 
-import React, { useState } from 'react'
+import React, { useCallback, useEffect, useRef, useState } from 'react'
 import Image from 'next/image'
 import { ChevronLeft, ChevronRight, Expand, X } from 'lucide-react'
 
@@ -14,6 +14,41 @@ export function PropertyGallery({
   const uniqueImages = Array.from(new Set(images.filter(Boolean)))
   const [activeIndex, setActiveIndex] = useState(0)
   const [lightboxOpen, setLightboxOpen] = useState(false)
+  const touchStartX = useRef<number | null>(null)
+
+  const goNext = useCallback(() => {
+    setActiveIndex((prev) => (prev + 1) % uniqueImages.length)
+  }, [uniqueImages.length])
+
+  const goPrev = useCallback(() => {
+    setActiveIndex((prev) => (prev - 1 + uniqueImages.length) % uniqueImages.length)
+  }, [uniqueImages.length])
+
+  useEffect(() => {
+    if (!lightboxOpen) return
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') setLightboxOpen(false)
+      if (e.key === 'ArrowRight' && uniqueImages.length > 1) goNext()
+      if (e.key === 'ArrowLeft' && uniqueImages.length > 1) goPrev()
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [lightboxOpen, uniqueImages.length, goNext, goPrev])
+
+  function handleTouchStart(e: React.TouchEvent) {
+    touchStartX.current = e.touches[0]?.clientX ?? null
+  }
+
+  function handleTouchEnd(e: React.TouchEvent) {
+    if (touchStartX.current === null || uniqueImages.length <= 1) return
+    const endX = e.changedTouches[0]?.clientX ?? touchStartX.current
+    const delta = endX - touchStartX.current
+    if (Math.abs(delta) > 45) {
+      if (delta < 0) goNext()
+      else goPrev()
+    }
+    touchStartX.current = null
+  }
 
   if (!uniqueImages.length) return null
 
@@ -21,7 +56,11 @@ export function PropertyGallery({
 
   return (
     <div className="space-y-4">
-      <div className="relative w-full h-[380px] sm:h-[480px] lg:h-[620px] bg-[#090A0B] overflow-hidden group">
+      <div
+        className="relative w-full h-[360px] sm:h-[480px] lg:h-[600px] bg-[#090A0B] overflow-hidden group"
+        onTouchStart={handleTouchStart}
+        onTouchEnd={handleTouchEnd}
+      >
         <Image
           src={current}
           alt={`${title} — view ${activeIndex + 1}`}
@@ -30,6 +69,28 @@ export function PropertyGallery({
           sizes="100vw"
           className="object-cover"
         />
+
+        {uniqueImages.length > 1 && (
+          <>
+            <button
+              type="button"
+              onClick={goPrev}
+              aria-label="Previous image"
+              className="absolute left-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#090A0B]/70 text-[#F4F0E8] flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
+            >
+              <ChevronLeft size={18} />
+            </button>
+            <button
+              type="button"
+              onClick={goNext}
+              aria-label="Next image"
+              className="absolute right-4 top-1/2 -translate-y-1/2 w-10 h-10 bg-[#090A0B]/70 text-[#F4F0E8] flex items-center justify-center opacity-80 hover:opacity-100 transition-opacity cursor-pointer"
+            >
+              <ChevronRight size={18} />
+            </button>
+          </>
+        )}
+
         <button
           type="button"
           onClick={() => setLightboxOpen(true)}
@@ -66,6 +127,8 @@ export function PropertyGallery({
           role="dialog"
           aria-modal="true"
           aria-label={`${title} image gallery`}
+          onTouchStart={handleTouchStart}
+          onTouchEnd={handleTouchEnd}
         >
           <div className="flex items-center justify-between text-[#F4F0E8]">
             <span className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253]">
@@ -95,9 +158,7 @@ export function PropertyGallery({
             <div className="flex items-center justify-center gap-6">
               <button
                 type="button"
-                onClick={() =>
-                  setActiveIndex((prev) => (prev - 1 + uniqueImages.length) % uniqueImages.length)
-                }
+                onClick={goPrev}
                 aria-label="Previous image"
                 className="p-3 border border-[#E6D7B2]/25 text-[#F4F0E8] hover:border-[#C5A253] cursor-pointer"
               >
@@ -105,7 +166,7 @@ export function PropertyGallery({
               </button>
               <button
                 type="button"
-                onClick={() => setActiveIndex((prev) => (prev + 1) % uniqueImages.length)}
+                onClick={goNext}
                 aria-label="Next image"
                 className="p-3 border border-[#E6D7B2]/25 text-[#F4F0E8] hover:border-[#C5A253] cursor-pointer"
               >

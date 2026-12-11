@@ -23,6 +23,8 @@ const INTEREST_OPTIONS = [
   'Private Portfolio Advisory',
 ]
 
+const COUNTRY_CODES = ['+971', '+44', '+1', '+966', '+41', '+33', '+65']
+
 const LOCATION_OPTIONS = [
   'Palm Jumeirah',
   'Jumeirah Bay Island',
@@ -55,6 +57,7 @@ export function EnquiryForm({
 
   const [fullName, setFullName] = useState('')
   const [email, setEmail] = useState('')
+  const [countryCode, setCountryCode] = useState('+971')
   const [phone, setPhone] = useState('')
   const [interestedIn, setInterestedIn] = useState(defaultInterest)
   const [preferredLocation, setPreferredLocation] = useState(defaultLocation)
@@ -92,7 +95,7 @@ export function EnquiryForm({
         body: JSON.stringify({
           fullName,
           email,
-          phone,
+          phone: `${countryCode} ${phone}`.trim(),
           interestedIn,
           preferredLocation,
           budgetRange,
@@ -221,15 +224,33 @@ export function EnquiryForm({
           <label htmlFor="uc-phone" className={labelClass}>
             Contact Number *
           </label>
-          <input
-            id="uc-phone"
-            type="tel"
-            required
-            value={phone}
-            onChange={(e) => setPhone(e.target.value)}
-            placeholder="+971 50 000 0000"
-            className={inputClass}
-          />
+          <div className="flex items-end gap-3">
+            <select
+              aria-label="Country code"
+              value={countryCode}
+              onChange={(e) => setCountryCode(e.target.value)}
+              className={`w-24 shrink-0 bg-transparent border-b py-3 text-[13px] focus:outline-none ${
+                isDark
+                  ? 'border-[#E6D7B2]/20 text-[#F4F0E8] focus:border-[#C5A253]'
+                  : 'border-[#171716]/20 text-[#171716] focus:border-[#C5A253]'
+              }`}
+            >
+              {COUNTRY_CODES.map((code) => (
+                <option key={code} value={code} className={selectOptionClass}>
+                  {code}
+                </option>
+              ))}
+            </select>
+            <input
+              id="uc-phone"
+              type="tel"
+              required
+              value={phone}
+              onChange={(e) => setPhone(e.target.value)}
+              placeholder="50 000 0000"
+              className={inputClass}
+            />
+          </div>
         </div>
         <div>
           <label htmlFor="uc-interestedIn" className={labelClass}>

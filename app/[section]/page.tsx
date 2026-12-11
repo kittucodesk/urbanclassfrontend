@@ -670,13 +670,43 @@ export default async function SectionPage({
       <Shell>
         <div className="max-w-4xl mx-auto px-6 py-16 md:py-24 space-y-10">
           <Intro eyebrow={doc.eyebrow} title={doc.title} description={doc.effective} />
-          <div className="space-y-8 pt-4">
-            {doc.sections.map((s) => (
-              <section key={s.heading} className="space-y-3 pb-6 border-b border-[#171716]/10">
-                <h2 className="font-serif text-2xl md:text-3xl text-[#171716]">{s.heading}</h2>
-                <p className="text-[15px] text-[#77736B] leading-[1.9]">{s.body}</p>
-              </section>
-            ))}
+
+          <div className="p-5 bg-white border border-[#171716]/12 text-[12px] text-[#77736B] leading-relaxed">
+            <strong className="text-[#171716] uppercase tracking-[0.14em] text-[10px] mr-2">
+              Legal Notice:
+            </strong>
+            This document is a structured legal template and should be reviewed and approved by Urban Class
+            Properties&apos; authorised legal representative prior to formal publication.
+          </div>
+
+          <nav aria-label="Table of contents" className="border-y border-[#171716]/12 py-5">
+            <p className="text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold mb-3">
+              CONTENTS
+            </p>
+            <ul className="grid grid-cols-1 sm:grid-cols-2 gap-2 text-[13px] text-[#171716]">
+              {doc.sections.map((s) => {
+                const id = s.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+                return (
+                  <li key={id}>
+                    <a href={`#${id}`} className="hover:text-[#C5A253] transition-colors">
+                      {s.heading}
+                    </a>
+                  </li>
+                )
+              })}
+            </ul>
+          </nav>
+
+          <div className="space-y-8 pt-2">
+            {doc.sections.map((s) => {
+              const id = s.heading.toLowerCase().replace(/[^a-z0-9]+/g, '-')
+              return (
+                <section id={id} key={s.heading} className="space-y-3 pb-6 border-b border-[#171716]/10 scroll-mt-28">
+                  <h2 className="font-serif text-2xl md:text-3xl text-[#171716]">{s.heading}</h2>
+                  <p className="text-[15px] text-[#77736B] leading-[1.9]">{s.body}</p>
+                </section>
+              )
+            })}
           </div>
         </div>
       </Shell>

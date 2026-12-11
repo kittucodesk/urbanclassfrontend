@@ -1,7 +1,7 @@
 ---
 title: District One
 description: Low-density villa and mansion living encircling a seven-kilometre Crystal Lagoon minutes from Downtown Dubai.
-image: /editorial-dubai.png
+image: /images/villa-dubai-hills.jpg
 location: Mohammed Bin Rashid City, Dubai
 status: published
 highlights: Crystal Lagoon · 8.4km Cycling Track · 60% Green Space · Central Location

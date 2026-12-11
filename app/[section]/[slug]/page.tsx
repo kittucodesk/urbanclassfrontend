@@ -1,4 +1,5 @@
 import type { Metadata } from 'next'
+import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight, Check, MapPin, MessageCircle } from 'lucide-react'
@@ -65,8 +66,23 @@ export default async function DetailPage({
       ? p.amenities
       : ['Private Outdoor Terrace', 'Architectural Lighting', 'Dedicated Parking', '24-Hour Security']
 
+    // Phase 6: Similar properties must strictly match Buy/Rent category and prioritise matching type/location
     const similar = (await cms.getEntries('properties'))
-      .filter((item) => item.slug !== slug && item.data.status === 'published')
+      .filter(
+        (item) =>
+          item.slug !== slug &&
+          item.data.status === 'published' &&
+          item.data.category === p.category
+      )
+      .sort((a, b) => {
+        const scoreA =
+          (a.data.type === p.type ? 2 : 0) +
+          (a.data.location === p.location ? 1 : 0)
+        const scoreB =
+          (b.data.type === p.type ? 2 : 0) +
+          (b.data.location === p.location ? 1 : 0)
+        return scoreB - scoreA
+      })
       .slice(0, 2)
 
     const jsonLd = {
@@ -299,7 +315,7 @@ export default async function DetailPage({
           {similar.length > 0 && (
             <div className="mt-24 pt-16 border-t border-[#171716]/12">
               <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
-                SIMILAR RESIDENCES
+                SIMILAR {p.category.toUpperCase()} RESIDENCES
               </p>
               <h2 className="font-serif text-4xl md:text-5xl text-[#171716] mb-12">
                 Continue <em className="text-[#77736B]">exploring.</em>
@@ -320,11 +336,28 @@ export default async function DetailPage({
     const entry = await cms.getEntry('communities', slug)
     if (!entry || entry.data.status !== 'published') notFound()
     const c = entry.data
-    const properties = (await cms.getEntries('properties')).filter(
+
+    const [allProperties, allProjects, allCommunities] = await Promise.all([
+      cms.getEntries('properties'),
+      cms.getEntries('projects'),
+      cms.getEntries('communities'),
+    ])
+
+    const communityProperties = allProperties.filter(
       (p) =>
         p.data.status === 'published' &&
         p.data.location.toLowerCase().includes(c.title.toLowerCase())
     )
+    const saleProperties = communityProperties.filter((p) => p.data.category === 'Buy')
+    const rentProperties = communityProperties.filter((p) => p.data.category === 'Rent')
+    const communityProjects = allProjects.filter(
+      (proj) =>
+        proj.data.status === 'published' &&
+        proj.data.location.toLowerCase().includes(c.title.toLowerCase())
+    )
+    const relatedCommunities = allCommunities
+      .filter((item) => item.slug !== slug && item.data.status === 'published')
+      .slice(0, 2)
 
     return (
       <Shell>
@@ -356,6 +389,18 @@ export default async function DetailPage({
               {entry.body && (
                 <p className="text-[15px] text-[#77736B] leading-[1.9] whitespace-pre-line">{entry.body}</p>
               )}
+
+              <div className="pt-4">
+                <a
+                  href={`https://maps.google.com/?q=${encodeURIComponent(`${c.title}, Dubai`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253]"
+                >
+                  <MapPin size={14} className="text-[#C5A253]" />
+                  VIEW {c.title.toUpperCase()} ON GOOGLE MAPS <ArrowUpRight size={14} />
+                </a>
+              </div>
             </div>
 
             <aside className="lg:col-span-5 bg-[#090A0B] text-[#F4F0E8] p-8 md:p-10 space-y-6 self-start">
@@ -388,36 +433,98 @@ export default async function DetailPage({
             </aside>
           </div>
 
-          <div className="mt-24 pt-16 border-t border-[#171716]/12">
-            <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
-              AVAILABLE RESIDENCES
-            </p>
-            <h2 className="font-serif text-4xl text-[#171716] mb-12">
-              Selected homes in <em className="text-[#77736B]">{c.title}.</em>
-            </h2>
-            {properties.length ? (
+          {saleProperties.length > 0 && (
+            <div className="mt-24 pt-16 border-t border-[#171716]/12">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                FOR SALE
+              </p>
+              <h2 className="font-serif text-4xl text-[#171716] mb-12">
+                Properties for sale in <em className="text-[#77736B]">{c.title}.</em>
+              </h2>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
-                {properties.map((p, i) => (
+                {saleProperties.map((p, i) => (
                   <PropertyCard key={p.slug} property={p} index={i} />
                 ))}
               </div>
-            ) : (
-              <div className="p-10 bg-white border border-[#171716]/10 flex flex-col sm:flex-row items-start sm:items-center justify-between gap-6">
-                <div>
-                  <h3 className="font-serif text-2xl">Private Off-Market Access</h3>
-                  <p className="text-[13px] text-[#77736B] mt-1">
-                    Additional residences in {c.title} are represented discreetly off-market.
-                  </p>
-                </div>
-                <Link
-                  href="/contact"
-                  className="px-6 py-3.5 bg-[#171716] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase"
-                >
-                  REQUEST PRIVATE LIST
-                </Link>
+            </div>
+          )}
+
+          {rentProperties.length > 0 && (
+            <div className="mt-20 pt-16 border-t border-[#171716]/12">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                FOR RENT
+              </p>
+              <h2 className="font-serif text-4xl text-[#171716] mb-12">
+                Residences to lease in <em className="text-[#77736B]">{c.title}.</em>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                {rentProperties.map((p, i) => (
+                  <PropertyCard key={p.slug} property={p} index={i} />
+                ))}
               </div>
-            )}
-          </div>
+            </div>
+          )}
+
+          {communityProjects.length > 0 && (
+            <div className="mt-20 pt-16 border-t border-[#171716]/12">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                OFF-PLAN IN {c.title.toUpperCase()}
+              </p>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mt-8">
+                {communityProjects.map((proj) => (
+                  <Link
+                    key={proj.slug}
+                    href={`/off-plan/${proj.slug}`}
+                    className="group border border-[#171716]/12 bg-white p-6 flex items-center justify-between gap-6 hover:border-[#C5A253] transition-colors"
+                  >
+                    <div>
+                      <p className="text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
+                        {proj.data.developer} · {proj.data.completion}
+                      </p>
+                      <h3 className="font-serif text-2xl text-[#171716] group-hover:text-[#C5A253] mt-1">
+                        {proj.data.title}
+                      </h3>
+                      <p className="text-[13px] text-[#77736B] mt-1">{proj.data.price}</p>
+                    </div>
+                    <ArrowUpRight size={18} className="text-[#C5A253] shrink-0" />
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
+
+          {relatedCommunities.length > 0 && (
+            <div className="mt-24 pt-16 border-t border-[#171716]/12">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                RELATED COMMUNITIES
+              </p>
+              <h2 className="font-serif text-4xl text-[#171716] mb-10">
+                Explore neighbouring <em className="text-[#77736B]">destinations.</em>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
+                {relatedCommunities.map((rel) => (
+                  <Link
+                    key={rel.slug}
+                    href={`/communities/${rel.slug}`}
+                    className="group relative block h-[280px] overflow-hidden bg-[#090A0B]"
+                  >
+                    <Image
+                      src={rel.data.image}
+                      alt={rel.data.title}
+                      fill
+                      sizes="(max-width: 768px) 100vw, 50vw"
+                      className="object-cover transition-transform duration-700 group-hover:scale-105"
+                    />
+                    <div className="absolute inset-0 bg-gradient-to-t from-[#090A0B]/85 via-[#090A0B]/20 to-transparent" />
+                    <div className="absolute bottom-0 left-0 right-0 p-6 text-[#F4F0E8]">
+                      <h3 className="font-serif text-3xl">{rel.data.title}</h3>
+                      <p className="text-[12px] text-[#E6D7B2]/80 mt-1">{rel.data.location}</p>
+                    </div>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </Shell>
     )
@@ -429,6 +536,10 @@ export default async function DetailPage({
     const p = entry.data
     const gallery = p.gallery?.length ? p.gallery : [p.image]
     const amenities = p.amenities?.length ? p.amenities : ['Private Residents Amenities', 'Dedicated Concierge']
+
+    const relatedProjects = (await cms.getEntries('projects'))
+      .filter((item) => item.slug !== slug && item.data.status === 'published')
+      .slice(0, 2)
 
     return (
       <Shell>
@@ -491,6 +602,47 @@ export default async function DetailPage({
                   ))}
                 </div>
               </div>
+
+              <div className="grid grid-cols-1 sm:grid-cols-2 gap-6 pt-4">
+                <div className="p-7 border border-[#171716]/12 bg-white space-y-3">
+                  <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                    FLOOR PLANS &amp; BROCHURE
+                  </p>
+                  <h3 className="font-serif text-2xl text-[#171716]">Unit Layouts</h3>
+                  <p className="text-[13px] text-[#77736B] leading-relaxed">
+                    Request available floor plans, stack orientations, and current unit availability.
+                  </p>
+                  <a
+                    href={getWhatsAppUrl(`Hello Urban Class Properties, please share floor plans for ${p.title}.`)}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253]"
+                  >
+                    REQUEST FLOOR PLANS <ArrowUpRight size={14} />
+                  </a>
+                </div>
+
+                <div className="p-7 border border-[#171716]/12 bg-white space-y-3">
+                  <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                    LOCATION &amp; MAP
+                  </p>
+                  <h3 className="font-serif text-2xl text-[#171716] flex items-center gap-2">
+                    <MapPin size={18} className="text-[#C5A253]" />
+                    {p.location}
+                  </h3>
+                  <p className="text-[13px] text-[#77736B] leading-relaxed">
+                    Explore the surrounding masterplan and coastal connectivity.
+                  </p>
+                  <a
+                    href={`https://maps.google.com/?q=${encodeURIComponent(p.location)}`}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253]"
+                  >
+                    OPEN IN GOOGLE MAPS <ArrowUpRight size={14} />
+                  </a>
+                </div>
+              </div>
             </div>
 
             <aside className="lg:col-span-5 lg:sticky lg:top-28 bg-[#090A0B] text-[#F4F0E8] p-8 md:p-10 space-y-6">
@@ -513,6 +665,43 @@ export default async function DetailPage({
               </div>
             </aside>
           </div>
+
+          {relatedProjects.length > 0 && (
+            <div className="mt-24 pt-16 border-t border-[#171716]/12">
+              <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold mb-3">
+                RELATED DEVELOPMENTS
+              </p>
+              <h2 className="font-serif text-4xl text-[#171716] mb-10">
+                Further off-plan <em className="text-[#77736B]">opportunities.</em>
+              </h2>
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+                {relatedProjects.map((proj) => (
+                  <Link
+                    key={proj.slug}
+                    href={`/off-plan/${proj.slug}`}
+                    className="group space-y-4"
+                  >
+                    <div className="editorial-image-wrap relative h-[280px] bg-[#090A0B]">
+                      <Image
+                        src={proj.data.image}
+                        alt={proj.data.title}
+                        fill
+                        sizes="(max-width: 768px) 100vw, 50vw"
+                        className="object-cover"
+                      />
+                    </div>
+                    <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                      {proj.data.location} · {proj.data.completion}
+                    </p>
+                    <h3 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253]">
+                      {proj.data.title}
+                    </h3>
+                    <p className="text-[13px] text-[#77736B]">{proj.data.price}</p>
+                  </Link>
+                ))}
+              </div>
+            </div>
+          )}
         </div>
       </Shell>
     )
