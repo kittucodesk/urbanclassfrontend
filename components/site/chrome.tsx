@@ -237,220 +237,223 @@ export function Header({ dark = false }: { dark?: boolean }) {
 
             <Link
               href="/contact"
-                      ? 'border-[#C5A253]/70 text-[#FFFFFF] hover:bg-[#C5A253] hover:text-[#111111]'
-            : 'bg-[#111111] border-[#111111] text-white hover:bg-[#C5A253] hover:border-[#C5A253] hover:text-[#111111]'
-                  }`}
+              className={`inline-flex items-center gap-3 h-[42px] px-5 border text-[10px] font-semibold tracking-[0.2em] uppercase transition-colors ${dark
+                ? 'border-[#C5A253]/70 text-white hover:bg-[#C5A253] hover:text-[#111111]'
+                : 'bg-[#111111] border-[#111111] text-white hover:bg-[#C5A253] hover:border-[#C5A253] hover:text-[#111111]'
+                }`}
             >
-            Enquire Now
-            <ArrowUpRight size={14} />
-          </Link>
-        </div>
-
-        <div className="xl:hidden flex items-center gap-2">
-          <button
-            type="button"
-            onClick={() => setSearchOpen(true)}
-            aria-label="Open search"
-            className="p-2 text-current"
-          >
-            <Search size={20} />
-          </button>
-          <Link href="/shortlist" aria-label="Shortlist" className="relative p-2 text-current">
-            <Bookmark size={20} />
-            {slugs.length > 0 && (
-              <span className="absolute top-1 right-0.5 w-3.5 h-3.5 bg-[#C5A253] text-[#090A0B] text-[8px] font-bold flex items-center justify-center rounded-full">
-                {slugs.length}
-              </span>
-            )}
-          </Link>
-          <button
-            type="button"
-            onClick={() => setMobileOpen((prev) => !prev)}
-            aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
-            aria-expanded={mobileOpen}
-            className="p-2 text-current"
-          >
-            {mobileOpen ? <X size={24} /> : <Menu size={24} />}
-          </button>
-        </div>
-      </div>
-
-      {/* Desktop Editorial Mega Menu */}
-      {currentMega && (
-        <div
-          className={`hidden xl:block border-t shadow-2xl ${dark
-            ? 'bg-[#090A0B] text-[#F4F0E8] border-[#E6D7B2]/15'
-            : 'bg-[#F4F0E8] text-[#171716] border-[#171716]/12'
-            }`}
-        >
-          <div className="max-w-[1600px] mx-auto px-[6%] py-10 grid grid-cols-12 gap-10 items-center">
-            <div className="col-span-4 space-y-4">
-              <p className="text-[9px] tracking-[0.26em] uppercase text-[#C5A253] font-semibold">
-                {currentMega.eyebrow}
-              </p>
-              <p className="font-serif text-3xl leading-snug">{currentMega.headline}</p>
-              <Link
-                href={currentMega.href}
-                onClick={() => setActiveMega(null)}
-                className="inline-flex items-center gap-3 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#C5A253] hover:underline underline-offset-4"
-              >
-                EXPLORE {currentMega.label.toUpperCase()} <ArrowUpRight size={14} />
-              </Link>
-            </div>
-
-            <div className="col-span-4 border-l border-[#C5A253]/20 pl-8 space-y-3">
-              {currentMega.links.map((item) => (
-                <Link
-                  key={item.href}
-                  href={item.href}
-                  onClick={() => setActiveMega(null)}
-                  className="group flex items-center justify-between py-1.5 border-b border-transparent hover:border-[#C5A253]/40 transition-colors"
-                >
-                  <div>
-                    <span className="block text-[13px] font-medium group-hover:text-[#C5A253] transition-colors">
-                      {item.label}
-                    </span>
-                    {item.sub && (
-                      <span className="block text-[11px] text-[#77736B]">{item.sub}</span>
-                    )}
-                  </div>
-                  <ArrowUpRight size={14} className="text-[#C5A253] opacity-60 group-hover:opacity-100" />
-                </Link>
-              ))}
-            </div>
-
-            <div className="col-span-4">
-              <Link
-                href={currentMega.href}
-                onClick={() => setActiveMega(null)}
-                className="editorial-image-wrap relative block h-52 bg-[#090A0B]"
-              >
-                <Image
-                  src={currentMega.image}
-                  alt={currentMega.label}
-                  fill
-                  sizes="33vw"
-                  className="object-cover"
-                />
-              </Link>
-            </div>
+              Enquire Now
+              <ArrowUpRight size={14} />
+            </Link>
           </div>
-        </div>
-      )}
-    </header >
 
-      {/* Full-Screen Mobile Drawer */ }
-  {
-    mobileOpen && (
-      <div className="xl:hidden fixed inset-0 z-50 bg-[#090A0B] text-[#F4F0E8] px-6 py-7 flex flex-col justify-between overflow-y-auto">
-        <div>
-          <div className="flex items-center justify-between pb-6 border-b border-[#E6D7B2]/15">
-            <Link href="/" onClick={() => setMobileOpen(false)}>
-              <UcWordmark dark size="sm" />
+          <div className="xl:hidden flex items-center gap-2">
+            <button
+              type="button"
+              onClick={() => setSearchOpen(true)}
+              aria-label="Open search"
+              className="p-2 text-current"
+            >
+              <Search size={20} />
+            </button>
+            <Link href="/shortlist" aria-label="Shortlist" className="relative p-2 text-current">
+              <Bookmark size={20} />
+              {slugs.length > 0 && (
+                <span className="absolute top-1 right-0.5 w-3.5 h-3.5 bg-[#C5A253] text-[#090A0B] text-[8px] font-bold flex items-center justify-center rounded-full">
+                  {slugs.length}
+                </span>
+              )}
             </Link>
             <button
               type="button"
-              onClick={() => setMobileOpen(false)}
-              aria-label="Close navigation menu"
-              className="p-2 text-[#F4F0E8]"
+              onClick={() => setMobileOpen((prev) => !prev)}
+              aria-label={mobileOpen ? 'Close navigation menu' : 'Open navigation menu'}
+              aria-expanded={mobileOpen}
+              className="p-2 text-current"
             >
-              <X size={24} />
+              {mobileOpen ? <X size={24} /> : <Menu size={24} />}
             </button>
           </div>
+        </div >
 
-          <nav className="mt-6 flex flex-col divide-y divide-[#E6D7B2]/12" aria-label="Mobile navigation">
-            <Link
-              href="/"
-              onClick={() => setMobileOpen(false)}
-              className="py-4 font-serif text-2xl flex items-center justify-between"
+        {/* Desktop Editorial Mega Menu */}
+        {
+          currentMega && (
+            <div
+              className={`hidden xl:block border-t shadow-2xl ${dark
+                ? 'bg-[#090A0B] text-[#F4F0E8] border-[#E6D7B2]/15'
+                : 'bg-[#F4F0E8] text-[#171716] border-[#171716]/12'
+                }`}
             >
-              <span>Home</span>
-              <ArrowUpRight size={16} className="text-[#C5A253]" />
-            </Link>
-
-            {MEGA_MENUS.map((menu) => {
-              const expanded = mobileExpanded === menu.key
-              return (
-                <div key={menu.key} className="py-3">
-                  <button
-                    type="button"
-                    onClick={() => setMobileExpanded(expanded ? null : menu.key)}
-                    className="w-full py-1.5 font-serif text-2xl flex items-center justify-between text-left"
+              <div className="max-w-[1600px] mx-auto px-[6%] py-10 grid grid-cols-12 gap-10 items-center">
+                <div className="col-span-4 space-y-4">
+                  <p className="text-[9px] tracking-[0.26em] uppercase text-[#C5A253] font-semibold">
+                    {currentMega.eyebrow}
+                  </p>
+                  <p className="font-serif text-3xl leading-snug">{currentMega.headline}</p>
+                  <Link
+                    href={currentMega.href}
+                    onClick={() => setActiveMega(null)}
+                    className="inline-flex items-center gap-3 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#C5A253] hover:underline underline-offset-4"
                   >
-                    <span>{menu.label}</span>
-                    <ChevronDown
-                      size={18}
-                      className={`text-[#C5A253] transition-transform ${expanded ? 'rotate-180' : ''}`}
-                    />
-                  </button>
-                  {expanded && (
-                    <div className="pt-2 pb-3 pl-4 space-y-2.5 border-l border-[#C5A253]/30 mt-2">
-                      {menu.links.map((item) => (
-                        <Link
-                          key={item.href}
-                          href={item.href}
-                          onClick={() => setMobileOpen(false)}
-                          className="block text-[13px] text-[#E6D7B2]/80 hover:text-[#C5A253]"
-                        >
-                          {item.label}
-                        </Link>
-                      ))}
-                    </div>
-                  )}
+                    EXPLORE {currentMega.label.toUpperCase()} <ArrowUpRight size={14} />
+                  </Link>
                 </div>
-              )
-            })}
 
-            <Link
-              href="/insights"
-              onClick={() => setMobileOpen(false)}
-              className="py-4 font-serif text-2xl flex items-center justify-between hover:text-[#C5A253] transition-colors"
-            >
-              <span>Insights</span>
-              <ArrowUpRight size={16} className="text-[#C5A253]" />
-            </Link>
-            <Link
-              href="/contact"
-              onClick={() => setMobileOpen(false)}
-              className="py-4 font-serif text-2xl flex items-center justify-between hover:text-[#C5A253] transition-colors"
-            >
-              <span>Contact</span>
-              <ArrowUpRight size={16} className="text-[#C5A253]" />
-            </Link>
-          </nav>
+                <div className="col-span-4 border-l border-[#C5A253]/20 pl-8 space-y-3">
+                  {currentMega.links.map((item) => (
+                    <Link
+                      key={item.href}
+                      href={item.href}
+                      onClick={() => setActiveMega(null)}
+                      className="group flex items-center justify-between py-1.5 border-b border-transparent hover:border-[#C5A253]/40 transition-colors"
+                    >
+                      <div>
+                        <span className="block text-[13px] font-medium group-hover:text-[#C5A253] transition-colors">
+                          {item.label}
+                        </span>
+                        {item.sub && (
+                          <span className="block text-[11px] text-[#77736B]">{item.sub}</span>
+                        )}
+                      </div>
+                      <ArrowUpRight size={14} className="text-[#C5A253] opacity-60 group-hover:opacity-100" />
+                    </Link>
+                  ))}
+                </div>
 
-          <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
-            <Link
-              href="/contact"
-              onClick={() => setMobileOpen(false)}
-              className="inline-flex items-center justify-center gap-3 px-6 py-4 bg-[#C5A253] text-[#090A0B] text-[10px] font-semibold tracking-[0.2em] uppercase"
-            >
-              ENQUIRE NOW <ArrowUpRight size={15} />
-            </Link>
-            <a
-              href={getWhatsAppUrl('Hello Urban Class Properties, I would like to speak with an advisor.')}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="inline-flex items-center justify-center gap-3 px-6 py-4 border border-[#E6D7B2]/30 text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase"
-            >
-              <MessageCircle size={15} className="text-[#C5A253]" />
-              WHATSAPP
-            </a>
+                <div className="col-span-4">
+                  <Link
+                    href={currentMega.href}
+                    onClick={() => setActiveMega(null)}
+                    className="editorial-image-wrap relative block h-52 bg-[#090A0B]"
+                  >
+                    <Image
+                      src={currentMega.image}
+                      alt={currentMega.label}
+                      fill
+                      sizes="33vw"
+                      className="object-cover"
+                    />
+                  </Link>
+                </div>
+              </div>
+            </div>
+          )
+        }
+      </header >
+
+      {/* Full-Screen Mobile Drawer */}
+      {
+        mobileOpen && (
+          <div className="xl:hidden fixed inset-0 z-50 bg-[#090A0B] text-[#F4F0E8] px-6 py-7 flex flex-col justify-between overflow-y-auto">
+            <div>
+              <div className="flex items-center justify-between pb-6 border-b border-[#E6D7B2]/15">
+                <Link href="/" onClick={() => setMobileOpen(false)}>
+                  <UcWordmark dark size="sm" />
+                </Link>
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Close navigation menu"
+                  className="p-2 text-[#F4F0E8]"
+                >
+                  <X size={24} />
+                </button>
+              </div>
+
+              <nav className="mt-6 flex flex-col divide-y divide-[#E6D7B2]/12" aria-label="Mobile navigation">
+                <Link
+                  href="/"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-4 font-serif text-2xl flex items-center justify-between"
+                >
+                  <span>Home</span>
+                  <ArrowUpRight size={16} className="text-[#C5A253]" />
+                </Link>
+
+                {MEGA_MENUS.map((menu) => {
+                  const expanded = mobileExpanded === menu.key
+                  return (
+                    <div key={menu.key} className="py-3">
+                      <button
+                        type="button"
+                        onClick={() => setMobileExpanded(expanded ? null : menu.key)}
+                        className="w-full py-1.5 font-serif text-2xl flex items-center justify-between text-left"
+                      >
+                        <span>{menu.label}</span>
+                        <ChevronDown
+                          size={18}
+                          className={`text-[#C5A253] transition-transform ${expanded ? 'rotate-180' : ''}`}
+                        />
+                      </button>
+                      {expanded && (
+                        <div className="pt-2 pb-3 pl-4 space-y-2.5 border-l border-[#C5A253]/30 mt-2">
+                          {menu.links.map((item) => (
+                            <Link
+                              key={item.href}
+                              href={item.href}
+                              onClick={() => setMobileOpen(false)}
+                              className="block text-[13px] text-[#E6D7B2]/80 hover:text-[#C5A253]"
+                            >
+                              {item.label}
+                            </Link>
+                          ))}
+                        </div>
+                      )}
+                    </div>
+                  )
+                })}
+
+                <Link
+                  href="/insights"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-4 font-serif text-2xl flex items-center justify-between hover:text-[#C5A253] transition-colors"
+                >
+                  <span>Insights</span>
+                  <ArrowUpRight size={16} className="text-[#C5A253]" />
+                </Link>
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="py-4 font-serif text-2xl flex items-center justify-between hover:text-[#C5A253] transition-colors"
+                >
+                  <span>Contact</span>
+                  <ArrowUpRight size={16} className="text-[#C5A253]" />
+                </Link>
+              </nav>
+
+              <div className="mt-8 grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <Link
+                  href="/contact"
+                  onClick={() => setMobileOpen(false)}
+                  className="inline-flex items-center justify-center gap-3 px-6 py-4 bg-[#C5A253] text-[#090A0B] text-[10px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  ENQUIRE NOW <ArrowUpRight size={15} />
+                </Link>
+                <a
+                  href={getWhatsAppUrl('Hello Urban Class Properties, I would like to speak with an advisor.')}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center gap-3 px-6 py-4 border border-[#E6D7B2]/30 text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase"
+                >
+                  <MessageCircle size={15} className="text-[#C5A253]" />
+                  WHATSAPP
+                </a>
+              </div>
+            </div>
+
+            <div className="pt-8 mt-8 border-t border-[#E6D7B2]/15 text-[11px] text-[#77736B] space-y-1.5">
+              <p className="text-[#C5A253] tracking-[0.2em] uppercase text-[9px]">{BRAND.tagline}</p>
+              <p>{BRAND.address}</p>
+              <p>
+                {BRAND.phone} · {BRAND.email}
+              </p>
+            </div>
           </div>
-        </div>
+        )
+      }
 
-        <div className="pt-8 mt-8 border-t border-[#E6D7B2]/15 text-[11px] text-[#77736B] space-y-1.5">
-          <p className="text-[#C5A253] tracking-[0.2em] uppercase text-[9px]">{BRAND.tagline}</p>
-          <p>{BRAND.address}</p>
-          <p>
-            {BRAND.phone} · {BRAND.email}
-          </p>
-        </div>
-      </div>
-    )
-  }
-
-  <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
+      <GlobalSearchModal open={searchOpen} onClose={() => setSearchOpen(false)} />
     </>
   )
 }
