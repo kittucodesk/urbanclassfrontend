@@ -42,28 +42,26 @@ export function UcWordmark({
   dark?: boolean
   size?: 'sm' | 'md' | 'lg'
 }) {
-  const dimensions =
+  const heightClass =
     size === 'lg'
-      ? 'w-24 h-24'
+      ? 'h-16 w-auto'
       : size === 'sm'
-      ? 'w-14 h-14'
-      : 'w-16 h-16 md:w-[68px] md:h-[68px]'
+      ? 'h-11 w-auto'
+      : 'h-12 md:h-14 w-auto'
 
   return (
     <span
-      className={`inline-flex items-center justify-center overflow-hidden transition-opacity duration-300 hover:opacity-90 ${
-        dark
-          ? 'bg-transparent'
-          : 'bg-[#090A0B] p-1 border border-[#C5A253]/30'
+      className={`inline-flex items-center justify-center transition-opacity duration-300 hover:opacity-90 ${
+        dark ? '' : 'bg-[#111111] px-3 py-1.5 border border-[#C5A253]/35'
       }`}
     >
       <Image
-        src="/images/urban-class-logo.jpg"
+        src="/images/urban-class-logo.png"
         alt="Urban Class Properties"
-        width={96}
-        height={96}
+        width={186}
+        height={127}
         priority
-        className={`${dimensions} object-contain ${dark ? 'mix-blend-lighten' : ''}`}
+        className={`${heightClass} object-contain`}
       />
     </span>
   )
@@ -72,13 +70,13 @@ export function UcWordmark({
 export function UcLoadingState({ label = 'CURATING RESIDENCES' }: { label?: string }) {
   return (
     <div className="flex flex-col items-center justify-center py-24 gap-5">
-      <div className="animate-monogram-pulse bg-[#090A0B] p-2 border border-[#C5A253]/30">
+      <div className="animate-monogram-pulse bg-[#111111] px-4 py-3 border border-[#C5A253]/30">
         <Image
-          src="/images/urban-class-logo.jpg"
+          src="/images/urban-class-logo.png"
           alt="Urban Class Properties"
-          width={64}
-          height={64}
-          className="w-14 h-14 object-contain"
+          width={140}
+          height={96}
+          className="h-12 w-auto object-contain"
         />
       </div>
       <p className="text-[10px] tracking-[0.28em] uppercase text-[#77736B] font-semibold">{label}</p>

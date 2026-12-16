@@ -2,8 +2,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight } from 'lucide-react'
 import { Footer, Header } from '@/components/site/chrome'
+import { CardImageSlider } from '@/components/site/card-image-slider'
 import { EnquiryForm } from '@/components/site/enquiry-form'
 import { HeroSearch } from '@/components/site/hero-search'
+import { ExploreCommunityItem, HomeExploreDubaiClient } from '@/components/site/home-explore-dubai'
+import { EditPropertyItem, HomePropertyEdit } from '@/components/site/home-property-edit'
 import { cms } from '@/lib/cms'
 import { BRAND } from '@/lib/site-data'
 
@@ -31,28 +34,28 @@ export function HomeHero({
           fill
           priority
           sizes="100vw"
-          className="object-cover"
+          className="object-cover object-center"
         />
-        <div className="absolute inset-0 bg-gradient-to-t from-[#090A0B]/92 via-[#090A0B]/40 to-[#090A0B]/60" />
+        <div className="absolute inset-0 bg-gradient-to-t from-[#090A0B]/92 via-[#090A0B]/45 to-[#090A0B]/60" />
       </div>
 
       <Header dark />
 
-      <div className="relative z-10 w-full max-w-[1600px] mx-auto px-6 md:px-[6%] pt-32 pb-10 md:pt-36 md:pb-12 flex-1 flex flex-col justify-end gap-10">
+      <div className="relative z-10 w-full max-w-[1600px] mx-auto px-6 md:px-[6%] pt-28 pb-10 md:pt-32 md:pb-14 flex-1 flex flex-col justify-end gap-8 md:gap-10">
         <div className="max-w-3xl space-y-5">
-          <h1 className="font-serif text-[clamp(2.8rem,6vw,5.4rem)] leading-[0.98] tracking-[-0.02em] text-white">
+          <h1 className="animate-editorial-up font-serif text-[clamp(2.5rem,5.6vw,5.2rem)] leading-[0.98] tracking-[-0.02em] text-white">
             EXCEPTIONAL LIVING.
             <br />
             <span className="text-[#E8DFD0]">EXTRAORDINARY ADDRESSES.</span>
           </h1>
-          <p className="max-w-lg text-[15px] leading-relaxed text-[#E8DFD0]/90">
+          <p className="animate-editorial-up-delay-1 max-w-lg text-[15px] leading-relaxed text-[#E8DFD0]/90">
             Discover a curated collection of exceptional residences across Dubai.
           </p>
 
-          <div className="pt-2 flex flex-wrap items-center gap-4">
+          <div className="animate-editorial-up-delay-2 pt-2 flex flex-wrap items-center gap-4">
             <Link
               href="/buy"
-              className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#C5A253] text-[#111111] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#D6B66A] transition-colors"
+              className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#C5A253] text-[#111111] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#D6B66A] active:bg-[#B89444] transition-colors"
             >
               EXPLORE PROPERTIES
               <ArrowUpRight size={15} />
@@ -67,7 +70,9 @@ export function HomeHero({
           </div>
         </div>
 
-        <HeroSearch locations={locations} types={types} />
+        <div className="animate-editorial-up-delay-2">
+          <HeroSearch locations={locations} types={types} />
+        </div>
       </div>
     </section>
   )
@@ -76,130 +81,35 @@ export function HomeHero({
 export function HomeFeaturedProperties({ properties }: { properties: Property[] }) {
   if (!properties.length) return null
 
-  const featured = properties.find((p) => p.data.featured) || properties[0]
-  const supporting = properties.filter((p) => p.slug !== featured.slug).slice(0, 2)
+  const items: EditPropertyItem[] = properties.map((p) => ({
+    slug: p.slug,
+    href: `/property/${p.slug}`,
+    title: p.data.title,
+    location: p.data.location,
+    type: p.data.type,
+    category: p.data.category,
+    price: p.data.price,
+    bedrooms: p.data.bedrooms,
+    bathrooms: p.data.bathrooms,
+    size: p.data.size,
+    featured: Boolean(p.data.featured),
+    image: p.data.image,
+    gallery: p.data.gallery,
+  }))
 
   return (
     <section className="bg-[#F4F0E8] text-[#111111] py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-[6%]">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#111111]/12">
-          <div>
-            <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
-              FEATURED PORTFOLIO
-            </p>
-            <h2 className="font-serif text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.05] text-[#111111]">
-              DISCOVER EXCEPTIONAL RESIDENCES
-            </h2>
-          </div>
-          <Link
-            href="/buy"
-            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253] transition-colors"
-          >
-            VIEW ALL PROPERTIES <ArrowUpRight size={14} />
-          </Link>
+        <div className="mb-8">
+          <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
+            FEATURED PORTFOLIO
+          </p>
+          <h2 className="font-serif text-[clamp(2rem,3.6vw,3.2rem)] leading-[1.05] text-[#111111]">
+            DISCOVER EXCEPTIONAL RESIDENCES
+          </h2>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-start">
-          {/* 1 Prominent Featured Property */}
-          <article className="lg:col-span-7 bg-white border border-[#111111]/10">
-            <Link
-              href={`/property/${featured.slug}`}
-              className="editorial-image-wrap relative block h-[340px] sm:h-[440px] lg:h-[500px] bg-[#111111]"
-            >
-              <Image
-                src={featured.data.image}
-                alt={featured.data.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
-              />
-              <span className="absolute top-5 left-5 px-3.5 py-1.5 bg-[#111111] text-white text-[9px] tracking-[0.2em] uppercase font-semibold">
-                {featured.data.category === 'Buy' ? 'For Sale' : 'For Rent'} · Featured
-              </span>
-            </Link>
-
-            <div className="p-7 md:p-8 flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-              <div className="space-y-1.5">
-                <p className="text-[10px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
-                  {featured.data.location}
-                </p>
-                <Link href={`/property/${featured.slug}`} className="block group">
-                  <h3 className="font-serif text-3xl md:text-4xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
-                    {featured.data.title}
-                  </h3>
-                </Link>
-                <p className="text-[12px] text-[#77736B] pt-1">
-                  {featured.data.bedrooms} Bedrooms · {featured.data.bathrooms} Bathrooms ·{' '}
-                  {featured.data.size}
-                </p>
-              </div>
-              <div className="sm:text-right space-y-2">
-                <p className="font-serif text-2xl md:text-3xl text-[#111111]">
-                  {featured.data.price}
-                </p>
-                <Link
-                  href={`/property/${featured.slug}`}
-                  className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253]"
-                >
-                  VIEW RESIDENCE <ArrowUpRight size={13} />
-                </Link>
-              </div>
-            </div>
-          </article>
-
-          {/* 2 Supporting Properties */}
-          <div className="lg:col-span-5 space-y-8">
-            {supporting.map((prop) => (
-              <article
-                key={prop.slug}
-                className="bg-white border border-[#111111]/10 grid grid-cols-1 sm:grid-cols-12"
-              >
-                <Link
-                  href={`/property/${prop.slug}`}
-                  className="editorial-image-wrap relative block sm:col-span-5 h-[220px] sm:h-auto min-h-[220px] bg-[#111111]"
-                >
-                  <Image
-                    src={prop.data.image}
-                    alt={prop.data.title}
-                    fill
-                    sizes="(max-width: 1024px) 100vw, 22vw"
-                    className="object-cover"
-                  />
-                  <span className="absolute top-3 left-3 px-2.5 py-1 bg-[#111111] text-white text-[9px] tracking-[0.18em] uppercase font-semibold">
-                    {prop.data.category === 'Buy' ? 'For Sale' : 'For Rent'}
-                  </span>
-                </Link>
-
-                <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-4">
-                  <div className="space-y-1.5">
-                    <p className="text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
-                      {prop.data.location}
-                    </p>
-                    <Link href={`/property/${prop.slug}`} className="block group">
-                      <h3 className="font-serif text-2xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
-                        {prop.data.title}
-                      </h3>
-                    </Link>
-                    <p className="font-serif text-xl text-[#111111] pt-1">{prop.data.price}</p>
-                  </div>
-
-                  <div className="pt-3 border-t border-[#111111]/10 flex items-center justify-between text-[11px] text-[#77736B]">
-                    <span>
-                      {prop.data.bedrooms} Bed · {prop.data.bathrooms} Bath · {prop.data.size}
-                    </span>
-                    <Link
-                      href={`/property/${prop.slug}`}
-                      aria-label={`View ${prop.data.title}`}
-                      className="text-[#111111] hover:text-[#C5A253]"
-                    >
-                      <ArrowUpRight size={15} />
-                    </Link>
-                  </div>
-                </div>
-              </article>
-            ))}
-          </div>
-        </div>
+        <HomePropertyEdit items={items} />
       </div>
     </section>
   )
@@ -219,20 +129,21 @@ export function HomeExploreDubai({ communities }: { communities: Community[] }) 
     .map((name) => communities.find((c) => c.data.title.toLowerCase() === name.toLowerCase()))
     .filter((c): c is Community => Boolean(c))
 
-  const list = ordered.length >= 4 ? ordered : communities.slice(0, 6)
+  const list: ExploreCommunityItem[] = (ordered.length >= 4 ? ordered : communities.slice(0, 6)).map(
+    (c) => ({
+      slug: c.slug,
+      title: c.data.title,
+      location: c.data.location,
+      description: c.data.description,
+      highlights: c.data.highlights,
+      image: c.data.image,
+    })
+  )
+
   if (!list.length) return null
 
-  const spanClasses = [
-    'lg:col-span-7 h-[340px] md:h-[400px]',
-    'lg:col-span-5 h-[340px] md:h-[400px]',
-    'lg:col-span-4 h-[300px] md:h-[340px]',
-    'lg:col-span-4 h-[300px] md:h-[340px]',
-    'lg:col-span-4 h-[300px] md:h-[340px]',
-    'lg:col-span-12 h-[300px] md:h-[360px]',
-  ]
-
   return (
-    <section className="bg-white text-[#111111] py-20 md:py-28">
+    <section className="bg-[#111111] text-white py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-[6%]">
         <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
           <div>
@@ -245,43 +156,13 @@ export function HomeExploreDubai({ communities }: { communities: Community[] }) 
           </div>
           <Link
             href="/communities"
-            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253]"
+            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#E8DFD0] hover:text-[#C5A253] transition-colors"
           >
             ALL COMMUNITIES <ArrowUpRight size={14} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-6">
-          {list.map((community, idx) => (
-            <Link
-              key={community.slug}
-              href={`/communities/${community.slug}`}
-              className={`group relative block overflow-hidden bg-[#111111] ${
-                spanClasses[idx] || 'lg:col-span-6 h-[320px]'
-              }`}
-            >
-              <Image
-                src={community.data.image}
-                alt={community.data.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover transition-transform duration-700 group-hover:scale-105"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090A0B]/90 via-[#090A0B]/25 to-transparent" />
-              <div className="absolute bottom-0 left-0 right-0 p-6 md:p-8 flex items-end justify-between gap-4 text-white">
-                <div className="max-w-lg">
-                  <h3 className="font-serif text-2xl md:text-3xl">{community.data.title}</h3>
-                  <p className="mt-1.5 text-[12px] text-[#E8DFD0]/85 line-clamp-2">
-                    {community.data.description}
-                  </p>
-                </div>
-                <span className="shrink-0 inline-flex items-center gap-1.5 text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
-                  EXPLORE <ArrowUpRight size={13} />
-                </span>
-              </div>
-            </Link>
-          ))}
-        </div>
+        <HomeExploreDubaiClient communities={list} />
       </div>
     </section>
   )
@@ -291,9 +172,9 @@ export function HomeOffPlan({ projects }: { projects: Project[] }) {
   if (!projects.length) return null
 
   return (
-    <section className="bg-[#111111] text-white py-20 md:py-28">
+    <section className="bg-white text-[#111111] py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-[6%]">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-white/12">
+        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#111111]/12">
           <div>
             <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
               OFF-PLAN DEVELOPMENTS
@@ -304,60 +185,79 @@ export function HomeOffPlan({ projects }: { projects: Project[] }) {
           </div>
           <Link
             href="/off-plan"
-            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-white hover:text-[#C5A253]"
+            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253] transition-colors"
           >
             VIEW ALL PROJECTS <ArrowUpRight size={14} />
           </Link>
         </div>
 
-        {/* Horizontal Project Showcase */}
-        <div className="flex lg:grid lg:grid-cols-3 gap-7 overflow-x-auto lg:overflow-visible pb-4 lg:pb-0 snap-x">
-          {projects.slice(0, 3).map((project) => {
+        {/* Full-width alternating architectural brochure rows */}
+        <div className="divide-y divide-[#111111]/12">
+          {projects.slice(0, 3).map((project, idx) => {
             const p = project.data
+            const reversed = idx % 2 === 1
             return (
               <article
                 key={project.slug}
-                className="min-w-[85vw] sm:min-w-[60vw] lg:min-w-0 snap-start bg-[#090A0B] border border-white/10 flex flex-col"
+                className="py-10 first:pt-2 last:pb-0 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
               >
-                <Link
-                  href={`/off-plan/${project.slug}`}
-                  className="editorial-image-wrap relative block h-[280px] bg-[#171716]"
+                <div
+                  className={`relative h-[280px] md:h-[360px] lg:col-span-6 bg-[#111111] ${
+                    reversed ? 'lg:order-2' : ''
+                  }`}
                 >
-                  <Image
-                    src={p.image}
+                  <CardImageSlider
+                    images={[p.image, ...(p.gallery || [])]}
                     alt={p.title}
-                    fill
-                    sizes="(max-width: 1024px) 85vw, 33vw"
-                    className="object-cover"
+                    href={`/off-plan/${project.slug}`}
+                    sizes="(max-width: 1024px) 100vw, 48vw"
                   />
-                </Link>
+                </div>
 
-                <div className="p-7 flex-1 flex flex-col justify-between gap-6">
-                  <div className="space-y-2">
-                    <p className="text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
-                      {p.location} · {p.developer}
-                    </p>
-                    <Link href={`/off-plan/${project.slug}`} className="block group">
-                      <h3 className="font-serif text-3xl text-white group-hover:text-[#E8DFD0] transition-colors">
-                        {p.title}
-                      </h3>
-                    </Link>
-                    <p className="font-serif text-xl text-[#E8DFD0] pt-1">{p.price}</p>
+                <div className={`lg:col-span-6 space-y-5 ${reversed ? 'lg:order-1' : ''}`}>
+                  <div className="flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                    <span>{p.location}</span>
+                    <span className="text-[#77736B]">{p.developer}</span>
                   </div>
 
-                  <div className="pt-4 border-t border-white/10 grid grid-cols-2 gap-4 text-[11px]">
+                  <Link href={`/off-plan/${project.slug}`} className="block group">
+                    <h3 className="font-serif text-3xl md:text-4xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
+                      {p.title}
+                    </h3>
+                  </Link>
+
+                  <p className="text-[14px] text-[#77736B] leading-relaxed max-w-xl">
+                    {p.description}
+                  </p>
+
+                  <div className="pt-4 border-t border-[#111111]/10 grid grid-cols-3 gap-4">
                     <div>
-                      <span className="block text-[9px] tracking-[0.18em] uppercase text-[#77736B]">
+                      <span className="block text-[9px] tracking-[0.18em] uppercase text-[#77736B] mb-1">
+                        STARTING FROM
+                      </span>
+                      <span className="font-serif text-xl text-[#111111]">{p.price}</span>
+                    </div>
+                    <div>
+                      <span className="block text-[9px] tracking-[0.18em] uppercase text-[#77736B] mb-1">
                         COMPLETION
                       </span>
-                      <span className="text-white">{p.completion}</span>
+                      <span className="text-[13px] font-medium text-[#111111]">{p.completion}</span>
                     </div>
                     <div>
-                      <span className="block text-[9px] tracking-[0.18em] uppercase text-[#77736B]">
+                      <span className="block text-[9px] tracking-[0.18em] uppercase text-[#77736B] mb-1">
                         PAYMENT PLAN
                       </span>
-                      <span className="text-white">{p.payment}</span>
+                      <span className="text-[13px] font-medium text-[#111111]">{p.payment}</span>
                     </div>
+                  </div>
+
+                  <div className="pt-1">
+                    <Link
+                      href={`/off-plan/${project.slug}`}
+                      className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253] transition-colors"
+                    >
+                      EXPLORE PROJECT <ArrowUpRight size={14} />
+                    </Link>
                   </div>
                 </div>
               </article>
@@ -371,74 +271,48 @@ export function HomeOffPlan({ projects }: { projects: Project[] }) {
 
 export function HomeBrandIntro() {
   return (
-    <section className="bg-[#F4F0E8] text-[#111111] py-20 md:py-28">
+    <section className="bg-[#090A0B] text-white py-24 md:py-32">
       <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
-        <div className="lg:col-span-6 editorial-image-wrap relative h-[360px] md:h-[480px] bg-[#111111]">
+        <div className="lg:col-span-7 space-y-6">
+          <p className="text-[10px] font-semibold tracking-[0.26em] uppercase text-[#C5A253]">
+            BRAND PHILOSOPHY
+          </p>
+          <blockquote className="font-serif text-[clamp(2.2rem,4vw,3.8rem)] leading-[1.06] text-white">
+            &ldquo;True luxury is measured in proportion, privacy, and permanence—never volume.&rdquo;
+          </blockquote>
+          <div className="pt-2 pl-6 border-l border-[#C5A253] space-y-5 max-w-lg">
+            <p className="text-[14px] text-[#E8DFD0]/80 leading-[1.85]">
+              Urban Class Properties advises private clients, families, and international investors on
+              acquiring, leasing, and positioning architectural residences across Dubai.
+            </p>
+            <Link
+              href="/about"
+              className="inline-flex items-center gap-3 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#C5A253] hover:text-white transition-colors"
+            >
+              ABOUT URBAN CLASS <ArrowUpRight size={14} />
+            </Link>
+          </div>
+        </div>
+
+        <div className="lg:col-span-5 relative h-[360px] md:h-[460px] bg-[#171716] overflow-hidden">
           <Image
             src="/images/advisory-lounge.jpg"
             alt="Urban Class Properties private advisory lounge"
             fill
-            sizes="(max-width: 1024px) 100vw, 50vw"
+            sizes="(max-width: 1024px) 100vw, 42vw"
             className="object-cover"
           />
-        </div>
-
-        <div className="lg:col-span-6 space-y-6 lg:pl-6">
-          <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253]">
-            URBAN CLASS PROPERTIES
-          </p>
-          <h2 className="font-serif text-[clamp(2.2rem,3.8vw,3.4rem)] leading-[1.06] text-[#111111]">
-            An independent brokerage built on architectural judgement.
-          </h2>
-          <p className="text-[15px] text-[#77736B] leading-[1.8] max-w-lg">
-            We advise private clients, families, and international investors on acquiring, leasing,
-            and positioning distinguished residences across Dubai’s premier neighbourhoods.
-          </p>
-          <Link
-            href="/about"
-            className="inline-flex items-center gap-3 px-7 py-3.5 bg-[#111111] text-white text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#111111] transition-colors"
-          >
-            ABOUT URBAN CLASS <ArrowUpRight size={14} />
-          </Link>
         </div>
       </div>
     </section>
   )
 }
 
-const LIFESTYLE_FRAMES = [
-  {
-    src: '/images/penthouse-terrace.jpg',
-    label: 'PENTHOUSE INTERIORS',
-    span: 'lg:col-span-7 h-[320px] md:h-[420px]',
-  },
-  {
-    src: '/images/jumeirah-bay-island.jpg',
-    label: 'WATERFRONT VILLAS',
-    span: 'lg:col-span-5 h-[320px] md:h-[420px]',
-  },
-  {
-    src: '/images/villa-dubai-hills.jpg',
-    label: 'CONTEMPORARY ARCHITECTURE',
-    span: 'lg:col-span-4 h-[280px] md:h-[320px]',
-  },
-  {
-    src: '/editorial-interior.png',
-    label: 'BESPOKE LIVING SPACES',
-    span: 'lg:col-span-4 h-[280px] md:h-[320px]',
-  },
-  {
-    src: '/editorial-residence.png',
-    label: 'PROMENADE & AMENITIES',
-    span: 'lg:col-span-4 h-[280px] md:h-[320px]',
-  },
-]
-
 export function HomeLifestyleArchitecture() {
   return (
-    <section className="bg-[#090A0B] text-white py-20 md:py-28">
-      <div className="max-w-[1600px] mx-auto px-6 md:px-[6%]">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+    <section className="bg-[#F4F0E8] text-[#111111] py-20 md:py-28">
+      <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] space-y-8">
+        <div className="flex flex-col md:flex-row md:items-end justify-between gap-4">
           <div>
             <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
               LIFESTYLE &amp; ARCHITECTURE
@@ -447,31 +321,84 @@ export function HomeLifestyleArchitecture() {
               THE ART OF ELEVATED LIVING
             </h2>
           </div>
-          <p className="text-[13px] text-[#E8DFD0]/75 max-w-sm">
-            Natural stone, coastal light, and private outdoor sanctuaries crafted for modern Dubai.
+          <p className="text-[13px] text-[#77736B] max-w-sm">
+            Explore residences curated by architectural typology and coastal lifestyle.
           </p>
         </div>
 
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-12 gap-5">
-          {LIFESTYLE_FRAMES.map((frame) => (
-            <div
-              key={frame.label}
-              className={`editorial-image-wrap relative overflow-hidden bg-[#171716] ${frame.span}`}
-            >
-              <Image
-                src={frame.src}
-                alt={frame.label}
-                fill
-                sizes="(max-width: 1024px) 100vw, 50vw"
-                className="object-cover"
-              />
-              <div className="absolute inset-0 bg-gradient-to-t from-[#090A0B]/75 via-transparent to-transparent" />
-              <span className="absolute bottom-5 left-5 text-[9px] tracking-[0.22em] uppercase text-[#E8DFD0] font-semibold">
-                {frame.label}
-              </span>
+        {/* Lookbook composition: 2 tall frames + 1 wide panoramic banner */}
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <Link
+            href="/buy?type=Penthouse"
+            className="group editorial-image-wrap relative block h-[380px] md:h-[520px] bg-[#111111]"
+          >
+            <Image
+              src="/images/penthouse-terrace.jpg"
+              alt="Penthouse interiors and sky terraces in Dubai"
+              fill
+              sizes="(max-width: 768px) 100vw, 48vw"
+              className="object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#090A0B]/80 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between text-white">
+              <div>
+                <span className="block text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                  SKY RESIDENCES
+                </span>
+                <span className="font-serif text-3xl">Penthouse Interiors</span>
+              </div>
+              <ArrowUpRight size={18} className="text-[#C5A253]" />
             </div>
-          ))}
+          </Link>
+
+          <Link
+            href="/buy?type=Villa"
+            className="group editorial-image-wrap relative block h-[380px] md:h-[520px] bg-[#111111]"
+          >
+            <Image
+              src="/images/jumeirah-bay-island.jpg"
+              alt="Waterfront villas in Dubai"
+              fill
+              sizes="(max-width: 768px) 100vw, 48vw"
+              className="object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-t from-[#090A0B]/80 via-transparent to-transparent" />
+            <div className="pointer-events-none absolute bottom-6 left-6 right-6 z-10 flex items-center justify-between text-white">
+              <div>
+                <span className="block text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                  COASTAL SANCTUARIES
+                </span>
+                <span className="font-serif text-3xl">Waterfront Villas</span>
+              </div>
+              <ArrowUpRight size={18} className="text-[#C5A253]" />
+            </div>
+          </Link>
         </div>
+
+        <Link
+          href="/buy"
+          className="group editorial-image-wrap relative block h-[260px] md:h-[340px] bg-[#111111]"
+        >
+          <Image
+            src="/images/villa-dubai-hills.jpg"
+            alt="Contemporary architecture and private outdoor spaces"
+            fill
+            sizes="100vw"
+            className="object-cover"
+          />
+          <div className="pointer-events-none absolute inset-0 z-10 bg-gradient-to-r from-[#090A0B]/85 via-[#090A0B]/35 to-transparent" />
+          <div className="pointer-events-none absolute bottom-7 left-7 right-7 z-10 flex items-end justify-between text-white">
+            <div>
+              <span className="block text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold mb-1">
+                OUTDOOR LIVING &amp; AMENITIES
+              </span>
+              <span className="font-serif text-3xl md:text-4xl">Contemporary Architecture</span>
+            </div>
+            <span className="hidden sm:inline-flex items-center gap-2 text-[10px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
+              VIEW COLLECTION <ArrowUpRight size={14} />
+            </span>
+          </div>
+        </Link>
       </div>
     </section>
   )
@@ -502,23 +429,36 @@ const PILLARS = [
 
 export function HomeWhyUrbanClass() {
   return (
-    <section className="bg-[#E8DFD0]/45 text-[#111111] py-20 md:py-24 border-y border-[#111111]/10">
+    <section className="bg-[#111111] text-white py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-[6%]">
-        <div className="mb-12">
-          <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
-            WHY URBAN CLASS
+        <div className="mb-12 grid grid-cols-1 lg:grid-cols-12 gap-6 items-end">
+          <div className="lg:col-span-7">
+            <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
+              WHY URBAN CLASS
+            </p>
+            <h2 className="font-serif text-[clamp(2rem,3.4vw,3rem)] leading-[1.06]">
+              A CONSIDERED APPROACH TO ADVISORY
+            </h2>
+          </div>
+          <p className="lg:col-span-5 text-[13px] text-[#E8DFD0]/70 leading-relaxed">
+            Private wealth discipline applied to every residential acquisition and mandate.
           </p>
-          <h2 className="font-serif text-[clamp(2rem,3.4vw,3rem)] leading-[1.06]">
-            A CONSIDERED APPROACH TO ADVISORY
-          </h2>
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+        {/* 4-row horizontal manifesto table */}
+        <div className="divide-y divide-white/12 border-y border-white/12">
           {PILLARS.map((pillar) => (
-            <div key={pillar.num} className="bg-white p-7 border border-[#111111]/10 space-y-3">
-              <span className="font-serif text-2xl text-[#C5A253] block">{pillar.num}</span>
-              <h3 className="font-serif text-2xl text-[#111111]">{pillar.title}</h3>
-              <p className="text-[13px] text-[#77736B] leading-relaxed">{pillar.body}</p>
+            <div
+              key={pillar.num}
+              className="py-7 grid grid-cols-1 md:grid-cols-12 gap-4 md:gap-8 items-baseline"
+            >
+              <span className="md:col-span-2 font-serif text-3xl text-[#C5A253]">{pillar.num}</span>
+              <h3 className="md:col-span-4 font-serif text-2xl md:text-3xl text-white">
+                {pillar.title}
+              </h3>
+              <p className="md:col-span-6 text-[14px] text-[#E8DFD0]/75 leading-relaxed">
+                {pillar.body}
+              </p>
             </div>
           ))}
         </div>
@@ -530,13 +470,10 @@ export function HomeWhyUrbanClass() {
 export function HomeInsights({ articles }: { articles: JournalEntry[] }) {
   if (!articles.length) return null
 
-  const lead = articles[0]
-  const rest = articles.slice(1, 3)
-
   return (
-    <section className="bg-[#F4F0E8] text-[#111111] py-20 md:py-28">
+    <section className="bg-white text-[#111111] py-20 md:py-28">
       <div className="max-w-[1600px] mx-auto px-6 md:px-[6%]">
-        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6">
+        <div className="mb-12 flex flex-col md:flex-row md:items-end justify-between gap-6 pb-6 border-b border-[#111111]/12">
           <div>
             <p className="text-[10px] font-semibold tracking-[0.24em] uppercase text-[#C5A253] mb-2">
               INSIGHTS &amp; JOURNAL
@@ -547,83 +484,56 @@ export function HomeInsights({ articles }: { articles: JournalEntry[] }) {
           </div>
           <Link
             href="/insights"
-            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253]"
+            className="inline-flex items-center gap-2.5 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253] transition-colors"
           >
             ALL ARTICLES <ArrowUpRight size={14} />
           </Link>
         </div>
 
-        <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
-          <article className="lg:col-span-7 bg-white border border-[#111111]/10">
-            <Link
-              href={`/insights/${lead.slug}`}
-              className="editorial-image-wrap relative block h-[300px] md:h-[380px] bg-[#111111]"
-            >
-              <Image
-                src={lead.data.image}
-                alt={lead.data.title}
-                fill
-                sizes="(max-width: 1024px) 100vw, 58vw"
-                className="object-cover"
-              />
-            </Link>
-            <div className="p-7 space-y-3">
-              <p className="text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
-                {lead.data.category} · {lead.data.publishedAt}
-              </p>
-              <Link href={`/insights/${lead.slug}`} className="block group">
-                <h3 className="font-serif text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
-                  {lead.data.title}
-                </h3>
-              </Link>
-              <Link
-                href={`/insights/${lead.slug}`}
-                className="inline-flex items-center gap-2 pt-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253]"
-              >
-                READ ARTICLE <ArrowUpRight size={13} />
-              </Link>
-            </div>
-          </article>
-
-          <div className="lg:col-span-5 space-y-8">
-            {rest.map((article) => (
-              <article
-                key={article.slug}
-                className="bg-white border border-[#111111]/10 grid grid-cols-1 sm:grid-cols-12"
-              >
+        {/* Clean borderless editorial magazine row */}
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-10">
+          {articles.slice(0, 3).map((article) => (
+            <article key={article.slug} className="group flex flex-col justify-between space-y-5">
+              <div className="space-y-4">
                 <Link
                   href={`/insights/${article.slug}`}
-                  className="editorial-image-wrap relative block sm:col-span-5 h-[200px] sm:h-auto min-h-[200px] bg-[#111111]"
+                  className="editorial-image-wrap relative block h-[240px] bg-[#111111]"
                 >
                   <Image
                     src={article.data.image}
                     alt={article.data.title}
                     fill
-                    sizes="(max-width: 1024px) 100vw, 22vw"
+                    sizes="(max-width: 768px) 100vw, 33vw"
                     className="object-cover"
                   />
                 </Link>
-                <div className="sm:col-span-7 p-6 flex flex-col justify-between gap-3">
-                  <div className="space-y-2">
-                    <p className="text-[9px] tracking-[0.2em] uppercase text-[#C5A253] font-semibold">
-                      {article.data.category} · {article.data.publishedAt}
-                    </p>
-                    <Link href={`/insights/${article.slug}`} className="block group">
-                      <h3 className="font-serif text-2xl text-[#111111] group-hover:text-[#C5A253] transition-colors leading-snug">
-                        {article.data.title}
-                      </h3>
-                    </Link>
-                  </div>
-                  <Link
-                    href={`/insights/${article.slug}`}
-                    className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253]"
-                  >
-                    READ ARTICLE <ArrowUpRight size={13} />
-                  </Link>
+
+                <div className="flex items-center justify-between text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold pt-1">
+                  <span>{article.data.category}</span>
+                  <span className="text-[#77736B]">{article.data.publishedAt}</span>
                 </div>
-              </article>
-            ))}
-          </div>
+
+                <Link href={`/insights/${article.slug}`} className="block">
+                  <h3 className="font-serif text-2xl md:text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors leading-snug">
+                    {article.data.title}
+                  </h3>
+                </Link>
+
+                <p className="text-[13px] text-[#77736B] leading-relaxed line-clamp-2">
+                  {article.data.description}
+                </p>
+              </div>
+
+              <div className="pt-4 border-t border-[#111111]/12">
+                <Link
+                  href={`/insights/${article.slug}`}
+                  className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] group-hover:text-[#C5A253] transition-colors"
+                >
+                  READ ARTICLE <ArrowUpRight size={13} />
+                </Link>
+              </div>
+            </article>
+          ))}
         </div>
       </div>
     </section>

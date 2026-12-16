@@ -1,6 +1,6 @@
-import Image from 'next/image'
 import Link from 'next/link'
 import { ArrowUpRight, Bath, BedDouble, Expand } from 'lucide-react'
+import { CardImageSlider } from '@/components/site/card-image-slider'
 import { ShortlistButton } from '@/components/site/shortlist-provider'
 import { cms } from '@/lib/cms'
 
@@ -52,21 +52,18 @@ export function PropertyCard({
     return (
       <article className="grid grid-cols-1 md:grid-cols-12 gap-8 py-8 border-b border-[#171716]/12 items-center">
         <div className="relative md:col-span-5 h-[260px] md:h-[280px] bg-[#E8DFD0]">
-          <Link href={`/property/${property.slug}`} className="editorial-image-wrap relative block w-full h-full">
-            <Image
-              src={p.image}
-              alt={itemAlt(p.title, p.location)}
-              fill
-              sizes="(max-width: 768px) 100vw, 40vw"
-              className="object-cover"
-            />
-          </Link>
-          <span className="absolute top-4 left-4 px-3 py-1.5 bg-[#090A0B]/85 text-[#F4F0E8] text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
+          <CardImageSlider
+            images={[p.image, ...(p.gallery || [])]}
+            alt={itemAlt(p.title, p.location)}
+            href={`/property/${property.slug}`}
+            sizes="(max-width: 768px) 100vw, 40vw"
+          />
+          <span className="absolute top-4 left-4 z-20 px-3 py-1.5 bg-[#090A0B]/85 text-[#F4F0E8] text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
             {p.collectionTag || p.type}
           </span>
           <ShortlistButton
             slug={property.slug}
-            className="absolute top-4 right-4 w-9 h-9 bg-[#F4F0E8]/90 text-[#171716] flex items-center justify-center hover:bg-[#090A0B] hover:text-[#F4F0E8]"
+            className="absolute top-4 right-4 z-20 w-9 h-9 bg-[#F4F0E8]/90 text-[#171716] flex items-center justify-center hover:bg-[#090A0B] hover:text-[#F4F0E8]"
           />
         </div>
 
@@ -112,26 +109,23 @@ export function PropertyCard({
   return (
     <article className={index % 2 === 1 ? 'md:mt-14' : ''}>
       <div className="relative h-[320px] md:h-[420px] bg-[#E8DFD0]">
-        <Link href={`/property/${property.slug}`} className="editorial-image-wrap relative block w-full h-full">
-          <Image
-            src={p.image}
-            alt={itemAlt(p.title, p.location)}
-            fill
-            sizes="(max-width: 768px) 100vw, 48vw"
-            className="object-cover"
-          />
-        </Link>
-        <span className="absolute top-4 left-4 px-3.5 py-2 bg-[#F4F0E8]/95 text-[#171716] text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
+        <CardImageSlider
+          images={[p.image, ...(p.gallery || [])]}
+          alt={itemAlt(p.title, p.location)}
+          href={`/property/${property.slug}`}
+          sizes="(max-width: 768px) 100vw, 48vw"
+        />
+        <span className="absolute top-4 left-4 z-20 px-3.5 py-2 bg-[#F4F0E8]/95 text-[#171716] text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
           {p.collectionTag || p.type}
         </span>
         <ShortlistButton
           slug={property.slug}
-          className="absolute top-4 right-4 w-10 h-10 bg-[#F4F0E8]/95 text-[#171716] flex items-center justify-center hover:bg-[#090A0B] hover:text-[#F4F0E8]"
+          className="absolute top-4 right-4 z-20 w-10 h-10 bg-[#F4F0E8]/95 text-[#171716] flex items-center justify-center hover:bg-[#090A0B] hover:text-[#F4F0E8]"
         />
         <Link
           href={`/property/${property.slug}`}
           aria-label={`View ${p.title}`}
-          className="absolute bottom-4 right-4 w-10 h-10 bg-[#171716] text-[#F4F0E8] flex items-center justify-center transition-colors hover:bg-[#C5A253] hover:text-[#090A0B]"
+          className="absolute bottom-4 right-4 z-20 w-10 h-10 bg-[#171716] text-[#F4F0E8] flex items-center justify-center transition-colors hover:bg-[#C5A253] hover:text-[#090A0B]"
         >
           <ArrowUpRight size={17} />
         </Link>

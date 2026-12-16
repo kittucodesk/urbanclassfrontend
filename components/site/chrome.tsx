@@ -116,6 +116,28 @@ export function Header({ dark = false }: { dark?: boolean }) {
     setMobileOpen(false)
   }, [pathname])
 
+  useEffect(() => {
+    const onKeyDown = (e: KeyboardEvent) => {
+      if (e.key === 'Escape') {
+        setActiveMega(null)
+        setMobileOpen(false)
+      }
+    }
+    window.addEventListener('keydown', onKeyDown)
+    return () => window.removeEventListener('keydown', onKeyDown)
+  }, [])
+
+  useEffect(() => {
+    if (mobileOpen) {
+      document.body.style.overflow = 'hidden'
+    } else {
+      document.body.style.overflow = ''
+    }
+    return () => {
+      document.body.style.overflow = ''
+    }
+  }, [mobileOpen])
+
   const currentMega = MEGA_MENUS.find((m) => m.key === activeMega)
 
   const headerSurface = dark
@@ -144,6 +166,7 @@ export function Header({ dark = false }: { dark?: boolean }) {
             <Link
               href="/"
               data-active={pathname === '/'}
+              onMouseEnter={() => setActiveMega(null)}
               className="nav-link-editorial transition-colors hover:text-[#C5A253]"
             >
               Home
@@ -155,11 +178,12 @@ export function Header({ dark = false }: { dark?: boolean }) {
                 <div
                   key={menu.key}
                   onMouseEnter={() => setActiveMega(menu.key)}
-                  className="relative py-2"
+                  className="relative py-3"
                 >
                   <Link
                     href={menu.href}
                     data-active={isActive || activeMega === menu.key}
+                    onFocus={() => setActiveMega(menu.key)}
                     className="nav-link-editorial inline-flex items-center gap-1 transition-colors hover:text-[#C5A253]"
                   >
                     {menu.label}
@@ -171,6 +195,7 @@ export function Header({ dark = false }: { dark?: boolean }) {
             <Link
               href="/insights"
               data-active={pathname === '/insights' || pathname.startsWith('/insights/')}
+              onMouseEnter={() => setActiveMega(null)}
               className="nav-link-editorial transition-colors hover:text-[#C5A253]"
             >
               Insights
@@ -178,13 +203,17 @@ export function Header({ dark = false }: { dark?: boolean }) {
             <Link
               href="/contact"
               data-active={pathname === '/contact'}
+              onMouseEnter={() => setActiveMega(null)}
               className="nav-link-editorial transition-colors hover:text-[#C5A253]"
             >
               Contact
             </Link>
           </nav>
 
-          <div className="hidden xl:flex items-center gap-4">
+          <div
+            onMouseEnter={() => setActiveMega(null)}
+            className="hidden xl:flex items-center gap-4"
+          >
             <button
               type="button"
               onClick={() => setSearchOpen(true)}
@@ -320,7 +349,7 @@ export function Header({ dark = false }: { dark?: boolean }) {
           <div>
             <div className="flex items-center justify-between pb-6 border-b border-[#E6D7B2]/15">
               <Link href="/" onClick={() => setMobileOpen(false)}>
-                <UcWordmark dark />
+                <UcWordmark dark size="sm" />
               </Link>
               <button
                 type="button"
@@ -378,9 +407,17 @@ export function Header({ dark = false }: { dark?: boolean }) {
               <Link
                 href="/insights"
                 onClick={() => setMobileOpen(false)}
-                className="py-4 font-serif text-2xl flex items-center justify-between"
+                className="py-4 font-serif text-2xl flex items-center justify-between hover:text-[#C5A253] transition-colors"
               >
                 <span>Insights</span>
+                <ArrowUpRight size={16} className="text-[#C5A253]" />
+              </Link>
+              <Link
+                href="/contact"
+                onClick={() => setMobileOpen(false)}
+                className="py-4 font-serif text-2xl flex items-center justify-between hover:text-[#C5A253] transition-colors"
+              >
+                <span>Contact</span>
                 <ArrowUpRight size={16} className="text-[#C5A253]" />
               </Link>
             </nav>
