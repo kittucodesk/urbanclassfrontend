@@ -2,6 +2,7 @@ import type { Metadata, Viewport } from 'next'
 import { Cormorant_Garamond, Manrope } from 'next/font/google'
 import { CookieBanner } from '@/components/site/cookie-banner'
 import { ShortlistProvider } from '@/components/site/shortlist-provider'
+import { WhatsAppFloat } from '@/components/site/whatsapp-float'
 import './globals.css'
 
 const cormorant = Cormorant_Garamond({
@@ -19,7 +20,13 @@ const manrope = Manrope({
   display: 'swap',
 })
 
+const siteUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://urbanclassfrontend.vercel.app'
+
 export const metadata: Metadata = {
+  metadataBase: new URL(siteUrl),
+  alternates: {
+    canonical: './',
+  },
   title: {
     default: 'Urban Class Properties | A Class Above the Ordinary',
     template: '%s | Urban Class Properties',
@@ -37,7 +44,7 @@ export const metadata: Metadata = {
 }
 
 export const viewport: Viewport = {
-  themeColor: '#090A0B',
+  themeColor: '#111111',
 }
 
 export default function RootLayout({
@@ -47,9 +54,10 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="en" className={`${cormorant.variable} ${manrope.variable}`}>
-      <body className="font-sans antialiased bg-[#F4F0E8] text-[#171716]">
+      <body className="font-sans antialiased bg-[#F4F0E8] text-[#111111]">
         <ShortlistProvider>
           {children}
+          <WhatsAppFloat />
           <CookieBanner />
         </ShortlistProvider>
       </body>

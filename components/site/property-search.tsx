@@ -181,9 +181,9 @@ const filterLabelClass =
   'block text-[9px] font-semibold tracking-[0.2em] uppercase text-[#77736B] mb-1.5'
 
 return (
-  <section className="py-12 md:py-16">
+  <section className="py-10 md:py-12">
         {/* Primary Search Panel */}
-        <div className="bg-white border border-[#171716]/10 p-6 md:p-8">
+        <div className="bg-white border border-[#111111]/10 p-6 md:p-8">
           <div className="flex items-center justify-between lg:hidden pb-4 mb-4 border-b border-[#171716]/10">
             <span className="text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716]">
               SEARCH {category.toUpperCase()}
@@ -523,13 +523,13 @@ return (
               </button>
             </div>
           ) : view === 'grid' ? (
-            <div className="pt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+            <div className="pt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
               {items.map((property, index) => (
                 <PropertyCard key={property.slug} property={property} index={index} layout="grid" />
               ))}
             </div>
           ) : (
-            <div className="divide-y divide-[#171716]/10">
+            <div className="pt-10 space-y-6">
               {items.map((property, index) => (
                 <PropertyCard key={property.slug} property={property} index={index} layout="list" />
               ))}

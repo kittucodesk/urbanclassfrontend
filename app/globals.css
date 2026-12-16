@@ -19,15 +19,15 @@
 
 :root {
   color-scheme: light;
+  --charcoal: #111111;
   --obsidian: #090a0b;
-  --obsidian-elevated: #121316;
   --champagne: #c5a253;
   --warm-gold: #d6b66a;
-  --champagne-ivory: #e6d7b2;
+  --champagne-ivory: #e8dfd0;
   --arch-white: #f4f0e8;
   --stone-grey: #77736b;
-  --hairline-dark: rgba(230, 215, 178, 0.16);
-  --hairline-light: rgba(9, 10, 11, 0.14);
+  --hairline-dark: rgba(232, 223, 208, 0.14);
+  --hairline-light: rgba(17, 17, 17, 0.12);
 }
 
 * {
@@ -42,7 +42,7 @@ html {
 body {
   margin: 0;
   background-color: var(--arch-white);
-  color: var(--obsidian);
+  color: var(--charcoal);
   font-family: var(--font-body), -apple-system, BlinkMacSystemFont, sans-serif;
   font-size: 14px;
   line-height: 1.65;
@@ -53,7 +53,7 @@ body {
 
 ::selection {
   background: var(--champagne);
-  color: var(--obsidian);
+  color: var(--charcoal);
 }
 
 h1, h2, h3, h4 {
@@ -89,6 +89,80 @@ select:focus-visible,
 textarea:focus-visible {
   outline: 2px solid var(--champagne);
   outline-offset: 3px;
+}
+
+/* Reusable Design System Classes */
+.uc-container {
+  max-width: 1600px;
+  margin-inline: auto;
+  padding-inline: 1.5rem;
+}
+
+@media (min-width: 768px) {
+  .uc-container {
+    padding-inline: 6%;
+  }
+}
+
+.uc-eyebrow {
+  font-family: var(--font-body), sans-serif;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--champagne);
+}
+
+.uc-h2 {
+  font-family: var(--font-editorial), Georgia, serif;
+  font-size: clamp(2rem, 3.6vw, 3.2rem);
+  line-height: 1.05;
+  letter-spacing: -0.015em;
+}
+
+.uc-btn-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 46px;
+  padding-inline: 1.75rem;
+  background-color: var(--charcoal);
+  color: #ffffff;
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--charcoal);
+  transition: background-color 0.25s ease, color 0.25s ease, border-color 0.25s ease;
+}
+
+.uc-btn-primary:hover {
+  background-color: var(--champagne);
+  border-color: var(--champagne);
+  color: var(--charcoal);
+}
+
+.uc-btn-gold {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.75rem;
+  height: 46px;
+  padding-inline: 1.75rem;
+  background-color: var(--champagne);
+  color: var(--charcoal);
+  font-size: 10px;
+  font-weight: 600;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  border: 1px solid var(--champagne);
+  transition: background-color 0.25s ease, border-color 0.25s ease;
+}
+
+.uc-btn-gold:hover {
+  background-color: var(--warm-gold);
+  border-color: var(--warm-gold);
 }
 
 /* Editorial underline navigation animation */

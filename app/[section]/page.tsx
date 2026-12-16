@@ -3,11 +3,11 @@ import Image from 'next/image'
 import Link from 'next/link'
 import { notFound } from 'next/navigation'
 import { ArrowUpRight, Mail, MapPin, MessageCircle } from 'lucide-react'
+import { CardImageSlider } from '@/components/site/card-image-slider'
 import { Shell } from '@/components/site/chrome'
 import { Intro } from '@/components/site/discovery'
 import { EnquiryForm } from '@/components/site/enquiry-form'
 import { PropertySearch } from '@/components/site/property-search'
-import { UcMonogram } from '@/components/site/uc-monogram'
 import { cms } from '@/lib/cms'
 import { BRAND, TEAM_MEMBERS, getWhatsAppUrl } from '@/lib/site-data'
 
@@ -110,10 +110,23 @@ export default async function SectionPage({
   }
 
   if (section === 'off-plan') {
-    const projects = (await cms.getEntries('projects')).filter((e) => e.data.status === 'published')
+    const allProjects = (await cms.getEntries('projects')).filter((e) => e.data.status === 'published')
+    const filterLoc = (query.location || '').toLowerCase()
+    const filterStatus = (query.status || '').toLowerCase()
+    const projects = allProjects.filter((proj) => {
+      if (filterLoc && !proj.data.location.toLowerCase().includes(filterLoc)) return false
+      if (filterStatus === 'new-launches' && proj.data.projectStatus && proj.data.projectStatus !== 'New Launch') {
+        return false
+      }
+      if (filterStatus === 'featured' && proj.data.projectStatus && proj.data.projectStatus !== 'Featured') {
+        return false
+      }
+      return true
+    })
+
     return (
       <Shell>
-        <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] pb-28">
+        <div className="max-w-[1600px] mx-auto px-6 md:px-[6%] pb-20">
           <Intro
             eyebrow="OFF-PLAN PROJECTS"
             title={
@@ -124,78 +137,88 @@ export default async function SectionPage({
             description="Selected architectural developments across Dubai’s premier waterfront and master-planned districts."
           />
 
-          <div className="pt-16 space-y-16" id="developers">
-            {projects.map((project, index) => {
-              const p = project.data
-              const reversed = index % 2 === 1
-              return (
-                <article
-                  key={project.slug}
-                  className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-16 border-b border-[#171716]/12"
+          <div className="pt-12 divide-y divide-[#111111]/12" id="developers">
+            {projects.length === 0 ? (
+              <div className="py-16 text-center space-y-4">
+                <h2 className="font-serif text-3xl text-[#111111]">No matching developments found.</h2>
+                <Link
+                  href="/off-plan"
+                  className="inline-flex items-center gap-2 px-6 py-3 bg-[#111111] text-white text-[10px] font-semibold tracking-[0.2em] uppercase"
                 >
-                  <Link
-                    href={`/off-plan/${project.slug}`}
-                    className={`editorial-image-wrap relative block h-[320px] md:h-[440px] lg:col-span-7 bg-[#E8DFD0] ${
-                      reversed ? 'lg:order-2' : ''
-                    }`}
+                  VIEW ALL DEVELOPMENTS <ArrowUpRight size={14} />
+                </Link>
+              </div>
+            ) : (
+              projects.map((project, index) => {
+                const p = project.data
+                const reversed = index % 2 === 1
+                return (
+                  <article
+                    key={project.slug}
+                    className="py-12 first:pt-0 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-12 items-center"
                   >
-                    <Image
-                      src={p.image}
-                      alt={p.title}
-                      fill
-                      sizes="(max-width: 1024px) 100vw, 58vw"
-                      className="object-cover"
-                    />
-                  </Link>
-                  <div className={`lg:col-span-5 space-y-5 ${reversed ? 'lg:order-1' : ''}`}>
-                    <div className="flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
-                      <span>{p.location}</span>
-                      <span>{p.completion}</span>
-                    </div>
-                    <Link href={`/off-plan/${project.slug}`} className="block group">
-                      <h2 className="font-serif text-4xl text-[#171716] group-hover:text-[#C5A253] transition-colors">
-                        {p.title}
-                      </h2>
-                    </Link>
-                    <p className="text-[14px] text-[#77736B] leading-relaxed">{p.description}</p>
-                    <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#171716]/12 text-[12px]">
-                      <div>
-                        <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
-                          DEVELOPER
-                        </span>
-                        <span className="font-medium">{p.developer}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
-                          STARTING PRICE
-                        </span>
-                        <span className="font-serif text-xl">{p.price}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
-                          PAYMENT PLAN
-                        </span>
-                        <span>{p.payment}</span>
-                      </div>
-                      <div>
-                        <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
-                          PROPERTY TYPE
-                        </span>
-                        <span>{p.type || 'Residences'}</span>
-                      </div>
-                    </div>
-                    <div className="pt-2">
-                      <Link
+                    <div
+                      className={`relative h-[300px] md:h-[400px] lg:col-span-6 bg-[#111111] ${
+                        reversed ? 'lg:order-2' : ''
+                      }`}
+                    >
+                      <CardImageSlider
+                        images={[p.image, ...(p.gallery || [])]}
+                        alt={p.title}
                         href={`/off-plan/${project.slug}`}
-                        className="inline-flex items-center gap-4 px-6 py-3.5 bg-[#171716] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#090A0B] transition-colors"
-                      >
-                        EXPLORE DEVELOPMENT <ArrowUpRight size={15} />
-                      </Link>
+                        sizes="(max-width: 1024px) 100vw, 48vw"
+                      />
                     </div>
-                  </div>
-                </article>
-              )
-            })}
+                    <div className={`lg:col-span-6 space-y-5 ${reversed ? 'lg:order-1' : ''}`}>
+                      <div className="flex items-center justify-between text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
+                        <span>{p.location}</span>
+                        <span>{p.completion}</span>
+                      </div>
+                      <Link href={`/off-plan/${project.slug}`} className="block group">
+                        <h2 className="font-serif text-3xl md:text-4xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
+                          {p.title}
+                        </h2>
+                      </Link>
+                      <p className="text-[14px] text-[#77736B] leading-relaxed">{p.description}</p>
+                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-[#111111]/12 text-[12px]">
+                        <div>
+                          <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
+                            DEVELOPER
+                          </span>
+                          <span className="font-medium text-[#111111]">{p.developer}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
+                            STARTING PRICE
+                          </span>
+                          <span className="font-serif text-xl text-[#111111]">{p.price}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
+                            PAYMENT PLAN
+                          </span>
+                          <span>{p.payment}</span>
+                        </div>
+                        <div>
+                          <span className="block text-[9px] tracking-[0.2em] uppercase text-[#77736B]">
+                            PROPERTY TYPE
+                          </span>
+                          <span>{p.type || 'Residences'}</span>
+                        </div>
+                      </div>
+                      <div className="pt-2">
+                        <Link
+                          href={`/off-plan/${project.slug}`}
+                          className="inline-flex items-center gap-3 px-6 py-3.5 bg-[#111111] text-white text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#111111] transition-colors"
+                        >
+                          EXPLORE DEVELOPMENT <ArrowUpRight size={15} />
+                        </Link>
+                      </div>
+                    </div>
+                  </article>
+                )
+              })
+            )}
           </div>
         </div>
       </Shell>
@@ -223,16 +246,19 @@ export default async function SectionPage({
             description="Explore the coastal islands, golf estates, and urban districts that define Dubai’s residential landscape."
           />
 
-          <div className="pt-14 grid grid-cols-1 md:grid-cols-2 gap-10">
+          <div className="pt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
             {publishedCommunities.map((community) => {
               const count = publishedProperties.filter((p) =>
                 p.data.location.toLowerCase().includes(community.data.title.toLowerCase())
               ).length
               return (
-                <article key={community.slug} className="group border-b border-[#171716]/12 pb-10">
+                <article
+                  key={community.slug}
+                  className="group bg-white border border-[#111111]/10 hover:border-[#C5A253]/60 transition-colors"
+                >
                   <Link
                     href={`/communities/${community.slug}`}
-                    className="editorial-image-wrap relative block h-[320px] md:h-[380px] bg-[#090A0B]"
+                    className="editorial-image-wrap relative block h-[300px] md:h-[340px] bg-[#111111]"
                   >
                     <Image
                       src={community.data.image}
@@ -242,18 +268,18 @@ export default async function SectionPage({
                       className="object-cover"
                     />
                     {count > 0 && (
-                      <span className="absolute top-4 left-4 px-3 py-1.5 bg-[#090A0B]/85 text-[#E6D7B2] text-[9px] tracking-[0.2em] uppercase">
+                      <span className="pointer-events-none absolute top-4 left-4 z-10 px-3 py-1.5 bg-[#111111]/90 text-white text-[9px] tracking-[0.2em] uppercase font-semibold">
                         {count} {count === 1 ? 'Residence' : 'Residences'}
                       </span>
                     )}
                   </Link>
-                  <div className="pt-6 flex items-start justify-between gap-4">
+                  <div className="p-6 md:p-7 flex items-start justify-between gap-4">
                     <div className="space-y-2">
                       <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                         {community.data.location}
                       </p>
                       <Link href={`/communities/${community.slug}`}>
-                        <h2 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253] transition-colors">
+                        <h2 className="font-serif text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
                           {community.data.title}
                         </h2>
                       </Link>
@@ -264,9 +290,9 @@ export default async function SectionPage({
                     <Link
                       href={`/communities/${community.slug}`}
                       aria-label={`Explore ${community.data.title}`}
-                      className="shrink-0 w-11 h-11 border border-[#171716]/20 flex items-center justify-center group-hover:bg-[#171716] group-hover:text-[#F4F0E8] transition-colors"
+                      className="shrink-0 w-10 h-10 border border-[#111111]/15 flex items-center justify-center group-hover:bg-[#111111] group-hover:text-white transition-colors"
                     >
-                      <ArrowUpRight size={17} />
+                      <ArrowUpRight size={16} />
                     </Link>
                   </div>
                 </article>
@@ -294,8 +320,8 @@ export default async function SectionPage({
           />
 
           {/* 02 Our Story */}
-          <div className="pt-16 pb-24 grid grid-cols-1 lg:grid-cols-12 gap-14 items-center border-b border-[#171716]/12">
-            <div className="lg:col-span-6 relative h-[420px] md:h-[560px] bg-[#090A0B]">
+          <div className="py-16 md:py-20 grid grid-cols-1 lg:grid-cols-12 gap-12 items-center border-b border-[#111111]/12">
+            <div className="lg:col-span-6 relative h-[380px] md:h-[500px] bg-[#111111]">
               <Image
                 src="/images/advisory-lounge.jpg"
                 alt="Urban Class Properties private client lounge"
@@ -306,10 +332,7 @@ export default async function SectionPage({
               />
             </div>
 
-            <div className="lg:col-span-6 space-y-6">
-              <div className="opacity-15 pointer-events-none">
-                <UcMonogram className="w-12 h-12" strokeColor="#C5A253" textColor="#171716" />
-              </div>
+            <div className="lg:col-span-6 space-y-5">
               <p className="text-[10px] tracking-[0.24em] uppercase text-[#C5A253] font-semibold">
                 OUR STORY
               </p>
@@ -436,12 +459,15 @@ export default async function SectionPage({
             description="Senior specialists combining architectural literacy, market intelligence, and discreet client representation in Dubai."
           />
 
-          <div className="pt-16 grid grid-cols-1 md:grid-cols-2 gap-12">
+          <div className="pt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
             {TEAM_MEMBERS.map((member) => (
-              <article key={member.slug} className="border-b border-[#171716]/12 pb-12 space-y-6">
+              <article
+                key={member.slug}
+                className="bg-white border border-[#111111]/10 hover:border-[#C5A253]/60 transition-colors"
+              >
                 <Link
                   href={`/team/${member.slug}`}
-                  className="editorial-image-wrap relative block h-[320px] md:h-[380px] bg-[#090A0B]"
+                  className="editorial-image-wrap relative block h-[300px] md:h-[340px] bg-[#111111]"
                 >
                   <Image
                     src={member.image}
@@ -451,29 +477,29 @@ export default async function SectionPage({
                     className="object-cover"
                   />
                 </Link>
-                <div className="space-y-3">
+                <div className="p-7 space-y-3">
                   <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                     {member.role}
                   </p>
                   <Link href={`/team/${member.slug}`} className="block group">
-                    <h2 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253]">
+                    <h2 className="font-serif text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
                       {member.name}
                     </h2>
                   </Link>
-                  <p className="text-[12px] text-[#171716]/70 font-medium">
+                  <p className="text-[12px] text-[#111111]/75 font-medium">
                     Focus: {member.specialty} · Languages: {member.languages.join(', ')}
                   </p>
                   <p className="text-[14px] text-[#77736B] leading-relaxed">{member.bio}</p>
-                  <div className="pt-3 flex flex-wrap items-center gap-6 text-[10px] tracking-[0.18em] uppercase font-semibold">
+                  <div className="pt-4 border-t border-[#111111]/10 flex flex-wrap items-center gap-6 text-[10px] tracking-[0.18em] uppercase font-semibold">
                     <Link
                       href={`/team/${member.slug}`}
-                      className="inline-flex items-center gap-2 text-[#171716] hover:text-[#C5A253]"
+                      className="inline-flex items-center gap-2 text-[#111111] hover:text-[#C5A253] transition-colors"
                     >
                       VIEW PROFILE <ArrowUpRight size={14} className="text-[#C5A253]" />
                     </Link>
                     <a
                       href={`mailto:${member.email}`}
-                      className="inline-flex items-center gap-2 text-[#77736B] hover:text-[#171716]"
+                      className="inline-flex items-center gap-2 text-[#77736B] hover:text-[#111111] transition-colors"
                     >
                       <Mail size={14} className="text-[#C5A253]" /> Email
                     </a>
@@ -481,7 +507,7 @@ export default async function SectionPage({
                       href={getWhatsAppUrl(`Hello ${member.name}, I would like to arrange a consultation.`)}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-2 text-[#77736B] hover:text-[#171716]"
+                      className="inline-flex items-center gap-2 text-[#77736B] hover:text-[#111111] transition-colors"
                     >
                       <MessageCircle size={14} className="text-[#C5A253]" /> WhatsApp
                     </a>

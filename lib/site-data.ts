@@ -8,7 +8,7 @@ export const BRAND = {
   address: 'Level 14, Gate Village Building 08, DIFC, Dubai, UAE',
   email: 'advisory@urbanclassproperties.ae',
   phone: '+971 4 550 8820',
-  whatsappNumber: '971505508820',
+  whatsappNumber: process.env.NEXT_PUBLIC_WHATSAPP_NUMBER || '971505508820',
   reraNote: 'RERA Registered Brokerage · ORN & Broker Registration available on official mandate documentation.',
 }
 

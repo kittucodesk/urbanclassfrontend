@@ -3,7 +3,7 @@ import { cms } from '@/lib/cms'
 import { TEAM_MEMBERS } from '@/lib/site-data'
 
 export default async function sitemap(): Promise<MetadataRoute.Sitemap> {
-  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://urbanclassproperties.ae'
+  const baseUrl = process.env.NEXT_PUBLIC_SITE_URL || 'https://urbanclassfrontend.vercel.app'
 
   const [properties, communities, projects, journal] = await Promise.all([
     cms.getEntries('properties'),

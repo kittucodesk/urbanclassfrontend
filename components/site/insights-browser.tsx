@@ -84,10 +84,10 @@ export function InsightsBrowser({ articles }: { articles: JournalEntry[] }) {
         <>
           {/* Featured Article */}
           {featured && (
-            <article className="grid grid-cols-1 lg:grid-cols-12 gap-10 items-center pb-14 border-b border-[#171716]/12">
+            <article className="bg-white border border-[#111111]/10 hover:border-[#C5A253]/60 transition-colors grid grid-cols-1 lg:grid-cols-12 items-stretch">
               <Link
                 href={`/insights/${featured.slug}`}
-                className="editorial-image-wrap relative block lg:col-span-7 h-[340px] md:h-[460px] bg-[#090A0B]"
+                className="editorial-image-wrap relative block lg:col-span-7 h-[320px] md:h-[420px] bg-[#111111]"
               >
                 <Image
                   src={featured.data.image}
@@ -98,12 +98,12 @@ export function InsightsBrowser({ articles }: { articles: JournalEntry[] }) {
                   className="object-cover"
                 />
               </Link>
-              <div className="lg:col-span-5 space-y-5">
+              <div className="lg:col-span-5 p-7 md:p-9 flex flex-col justify-center space-y-5">
                 <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                   FEATURED · {featured.data.category} · {featured.data.readTime}
                 </p>
                 <Link href={`/insights/${featured.slug}`} className="block group">
-                  <h2 className="font-serif text-4xl md:text-5xl text-[#171716] group-hover:text-[#C5A253] transition-colors leading-tight">
+                  <h2 className="font-serif text-3xl md:text-4xl text-[#111111] group-hover:text-[#C5A253] transition-colors leading-tight">
                     {featured.data.title}
                   </h2>
                 </Link>
@@ -113,26 +113,31 @@ export function InsightsBrowser({ articles }: { articles: JournalEntry[] }) {
                 <p className="text-[11px] tracking-[0.18em] uppercase text-[#77736B]">
                   {featured.data.publishedAt} · {featured.data.author}
                 </p>
-                <Link
-                  href={`/insights/${featured.slug}`}
-                  className="inline-flex items-center gap-3 px-6 py-3.5 bg-[#171716] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#090A0B] transition-colors"
-                >
-                  READ ARTICLE <ArrowUpRight size={14} />
-                </Link>
+                <div>
+                  <Link
+                    href={`/insights/${featured.slug}`}
+                    className="inline-flex items-center gap-3 px-6 py-3.5 bg-[#111111] text-white text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#111111] transition-colors"
+                  >
+                    READ ARTICLE <ArrowUpRight size={14} />
+                  </Link>
+                </div>
               </div>
             </article>
           )}
 
           {/* Remaining Grid */}
           {rest.length > 0 && (
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
               {rest.map((article) => {
                 const a = article.data
                 return (
-                  <article key={article.slug} className="group border-b border-[#171716]/12 pb-10 flex flex-col">
+                  <article
+                    key={article.slug}
+                    className="group bg-white border border-[#111111]/10 hover:border-[#C5A253]/60 transition-colors flex flex-col"
+                  >
                     <Link
                       href={`/insights/${article.slug}`}
-                      className="editorial-image-wrap relative block h-[260px] bg-[#090A0B]"
+                      className="editorial-image-wrap relative block h-[240px] bg-[#111111]"
                     >
                       <Image
                         src={a.image}
@@ -142,7 +147,7 @@ export function InsightsBrowser({ articles }: { articles: JournalEntry[] }) {
                         className="object-cover"
                       />
                     </Link>
-                    <div className="pt-6 flex-1 flex flex-col justify-between space-y-4">
+                    <div className="p-6 md:p-7 flex-1 flex flex-col justify-between space-y-4">
                       <div className="space-y-3">
                         <div className="flex items-center gap-3 text-[9px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold">
                           <span>{a.category}</span>
@@ -150,19 +155,19 @@ export function InsightsBrowser({ articles }: { articles: JournalEntry[] }) {
                           <span className="text-[#77736B]">{a.readTime}</span>
                         </div>
                         <Link href={`/insights/${article.slug}`} className="block">
-                          <h3 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253] transition-colors leading-tight">
+                          <h3 className="font-serif text-2xl md:text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors leading-tight">
                             {a.title}
                           </h3>
                         </Link>
                         <p className="text-[13px] text-[#77736B] leading-relaxed">{a.description}</p>
                       </div>
-                      <div className="pt-4 flex items-center justify-between text-[10px] tracking-[0.18em] uppercase">
+                      <div className="pt-4 border-t border-[#111111]/10 flex items-center justify-between text-[10px] tracking-[0.18em] uppercase">
                         <span className="text-[#77736B]">
                           {a.publishedAt} · {a.author}
                         </span>
                         <Link
                           href={`/insights/${article.slug}`}
-                          className="inline-flex items-center gap-1.5 text-[#171716] font-semibold group-hover:text-[#C5A253]"
+                          className="inline-flex items-center gap-1.5 text-[#111111] font-semibold group-hover:text-[#C5A253]"
                         >
                           READ <ArrowUpRight size={13} />
                         </Link>

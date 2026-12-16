@@ -17,16 +17,16 @@ export function ShortlistGrid({ allProperties }: { allProperties: PropertyEntry[
         <p className="text-[14px] text-[#77736B] max-w-md mx-auto">
           Select the bookmark icon on any residence across our portfolio to save it here for comparison.
         </p>
-        <div className="pt-2 flex justify-center gap-4">
+        <div className="pt-2 flex flex-wrap justify-center gap-4">
           <Link
             href="/buy"
-            className="inline-flex items-center gap-3 px-7 py-4 bg-[#090A0B] text-[#F4F0E8] text-[10px] font-semibold tracking-[0.2em] uppercase"
+            className="inline-flex items-center gap-3 px-7 py-4 bg-[#111111] text-white text-[10px] font-semibold tracking-[0.2em] uppercase hover:bg-[#C5A253] hover:text-[#111111] transition-colors"
           >
             EXPLORE BUY PORTFOLIO <ArrowUpRight size={15} />
           </Link>
           <Link
             href="/rent"
-            className="inline-flex items-center gap-3 px-7 py-4 border border-[#090A0B]/25 text-[10px] font-semibold tracking-[0.2em] uppercase"
+            className="inline-flex items-center gap-3 px-7 py-4 border border-[#111111]/25 text-[10px] font-semibold tracking-[0.2em] uppercase hover:border-[#C5A253] transition-colors"
           >
             EXPLORE RENTALS <ArrowUpRight size={15} />
           </Link>
@@ -49,7 +49,7 @@ export function ShortlistGrid({ allProperties }: { allProperties: PropertyEntry[
           CLEAR SHORTLIST
         </button>
       </div>
-      <div className="pt-10 grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-16">
+      <div className="pt-10 grid grid-cols-1 md:grid-cols-2 gap-8">
         {saved.map((property, index) => (
           <PropertyCard key={property.slug} property={property} index={index} />
         ))}

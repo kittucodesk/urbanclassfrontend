@@ -1,5 +1,5 @@
 import Link from 'next/link'
-import { ArrowUpRight, Bath, BedDouble, Expand } from 'lucide-react'
+import { ArrowUpRight } from 'lucide-react'
 import { CardImageSlider } from '@/components/site/card-image-slider'
 import { ShortlistButton } from '@/components/site/shortlist-provider'
 import { cms } from '@/lib/cms'
@@ -16,22 +16,22 @@ export function Intro({
   description: string
 }) {
   return (
-    <div className="pt-14 pb-10 md:pt-20 md:pb-14 border-b border-[#171716]/12 flex flex-col lg:flex-row lg:items-end justify-between gap-8">
+    <div className="pt-12 pb-10 md:pt-16 md:pb-12 border-b border-[#111111]/12 flex flex-col lg:flex-row lg:items-end justify-between gap-6">
       <div>
-        <p className="flex items-center gap-3 text-[10px] font-semibold tracking-[0.22em] uppercase text-[#77736B] mb-5">
-          <Link href="/" className="hover:text-[#171716] transition-colors">
+        <p className="flex items-center gap-3 text-[10px] font-semibold tracking-[0.22em] uppercase text-[#77736B] mb-4">
+          <Link href="/" className="hover:text-[#111111] transition-colors">
             HOME
           </Link>
           <span className="text-[#C5A253]">/</span>
-          <span className="text-[#171716]">{eyebrow}</span>
+          <span className="text-[#111111]">{eyebrow}</span>
         </p>
-        <h1 className="font-serif text-[clamp(2.8rem,6vw,5.8rem)] leading-[0.95] tracking-[-0.03em] text-[#171716]">
+        <h1 className="font-serif text-[clamp(2.4rem,4.4vw,4rem)] leading-[1.0] tracking-[-0.02em] text-[#111111]">
           {title}
         </h1>
       </div>
-      <div className="max-w-sm space-y-4 pb-1">
+      <div className="max-w-sm space-y-3 pb-1">
         <span className="block w-10 h-px bg-[#C5A253]" />
-        <p className="text-[14px] text-[#77736B] leading-[1.8]">{description}</p>
+        <p className="text-[14px] text-[#77736B] leading-[1.75]">{description}</p>
       </div>
     </div>
   )
@@ -39,7 +39,6 @@ export function Intro({
 
 export function PropertyCard({
   property,
-  index = 0,
   layout = 'grid',
 }: {
   property: PropertyEntry
@@ -47,56 +46,51 @@ export function PropertyCard({
   layout?: 'grid' | 'list'
 }) {
   const p = property.data
+  const galleryImages = [p.image, ...(p.gallery || [])]
 
   if (layout === 'list') {
     return (
-      <article className="grid grid-cols-1 md:grid-cols-12 gap-8 py-8 border-b border-[#171716]/12 items-center">
-        <div className="relative md:col-span-5 h-[260px] md:h-[280px] bg-[#E8DFD0]">
+      <article className="bg-white border border-[#111111]/10 hover:border-[#C5A253]/60 transition-colors grid grid-cols-1 md:grid-cols-12 items-stretch">
+        <div className="relative md:col-span-5 h-[260px] md:h-auto min-h-[260px] bg-[#111111]">
           <CardImageSlider
-            images={[p.image, ...(p.gallery || [])]}
+            images={galleryImages}
             alt={itemAlt(p.title, p.location)}
             href={`/property/${property.slug}`}
             sizes="(max-width: 768px) 100vw, 40vw"
           />
-          <span className="absolute top-4 left-4 z-20 px-3 py-1.5 bg-[#090A0B]/85 text-[#F4F0E8] text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
-            {p.collectionTag || p.type}
+          <span className="absolute top-4 left-4 z-20 px-3 py-1.5 bg-[#111111]/90 text-white text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
+            {p.category === 'Buy' ? 'For Sale' : 'For Rent'} · {p.type}
           </span>
           <ShortlistButton
             slug={property.slug}
-            className="absolute top-4 right-4 z-20 w-9 h-9 bg-[#F4F0E8]/90 text-[#171716] flex items-center justify-center hover:bg-[#090A0B] hover:text-[#F4F0E8]"
+            className="absolute top-4 right-4 z-20 w-9 h-9 bg-white/95 text-[#111111] flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors"
           />
         </div>
 
-        <div className="md:col-span-7 flex flex-col justify-between gap-5">
+        <div className="md:col-span-7 p-6 md:p-8 flex flex-col justify-between gap-5">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-3">
             <div>
-              <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold mb-2">
-                {p.location} · {p.category} · {p.type}
+              <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold mb-1.5">
+                {p.location}
               </p>
               <Link href={`/property/${property.slug}`} className="group">
-                <h3 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253] transition-colors">
+                <h3 className="font-serif text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors">
                   {p.title}
                 </h3>
               </Link>
             </div>
-            <p className="font-serif text-2xl text-[#171716] whitespace-nowrap">{p.price}</p>
+            <p className="font-serif text-2xl text-[#111111] whitespace-nowrap">{p.price}</p>
           </div>
 
           <p className="text-[13px] text-[#77736B] leading-relaxed line-clamp-2">{p.description}</p>
 
-          <div className="pt-4 border-t border-[#171716]/10 flex flex-wrap items-center gap-6 text-[11px] text-[#77736B]">
-            <span className="inline-flex items-center gap-2 text-[#171716]">
-              <BedDouble size={15} className="text-[#C5A253]" /> {p.bedrooms} Beds
-            </span>
-            <span className="inline-flex items-center gap-2 text-[#171716]">
-              <Bath size={15} className="text-[#C5A253]" /> {p.bathrooms} Baths
-            </span>
-            <span className="inline-flex items-center gap-2 text-[#171716]">
-              <Expand size={15} className="text-[#C5A253]" /> {p.size}
+          <div className="pt-4 border-t border-[#111111]/10 flex flex-wrap items-center justify-between gap-4 text-[12px] text-[#77736B]">
+            <span>
+              {p.bedrooms} Beds · {p.bathrooms} Baths · {p.size}
             </span>
             <Link
               href={`/property/${property.slug}`}
-              className="sm:ml-auto inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#171716] hover:text-[#C5A253] transition-colors"
+              className="inline-flex items-center gap-2 text-[10px] font-semibold tracking-[0.2em] uppercase text-[#111111] hover:text-[#C5A253] transition-colors"
             >
               VIEW DETAILS <ArrowUpRight size={14} />
             </Link>
@@ -107,60 +101,49 @@ export function PropertyCard({
   }
 
   return (
-    <article className={index % 2 === 1 ? 'md:mt-14' : ''}>
-      <div className="relative h-[320px] md:h-[420px] bg-[#E8DFD0]">
+    <article className="bg-white border border-[#111111]/10 hover:border-[#C5A253]/60 transition-colors flex flex-col justify-between">
+      <div className="relative h-[300px] md:h-[360px] bg-[#111111]">
         <CardImageSlider
-          images={[p.image, ...(p.gallery || [])]}
+          images={galleryImages}
           alt={itemAlt(p.title, p.location)}
           href={`/property/${property.slug}`}
           sizes="(max-width: 768px) 100vw, 48vw"
         />
-        <span className="absolute top-4 left-4 z-20 px-3.5 py-2 bg-[#F4F0E8]/95 text-[#171716] text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
-          {p.collectionTag || p.type}
+        <span className="absolute top-4 left-4 z-20 px-3 py-1.5 bg-[#111111]/90 text-white text-[9px] tracking-[0.18em] uppercase font-semibold pointer-events-none">
+          {p.category === 'Buy' ? 'For Sale' : 'For Rent'} · {p.type}
         </span>
         <ShortlistButton
           slug={property.slug}
-          className="absolute top-4 right-4 z-20 w-10 h-10 bg-[#F4F0E8]/95 text-[#171716] flex items-center justify-center hover:bg-[#090A0B] hover:text-[#F4F0E8]"
+          className="absolute top-4 right-4 z-20 w-9 h-9 bg-white/95 text-[#111111] flex items-center justify-center hover:bg-[#111111] hover:text-white transition-colors"
         />
-        <Link
-          href={`/property/${property.slug}`}
-          aria-label={`View ${p.title}`}
-          className="absolute bottom-4 right-4 z-20 w-10 h-10 bg-[#171716] text-[#F4F0E8] flex items-center justify-center transition-colors hover:bg-[#C5A253] hover:text-[#090A0B]"
-        >
-          <ArrowUpRight size={17} />
-        </Link>
       </div>
 
-      <div className="pt-5 flex items-end justify-between gap-4">
-        <div>
-          <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold mb-1.5">
-            {p.location} · {p.category} · {p.type}
-          </p>
-          <Link href={`/property/${property.slug}`} className="group">
-            <h3 className="font-serif text-3xl text-[#171716] group-hover:text-[#C5A253] transition-colors leading-tight">
-              {p.title}
-            </h3>
+      <div className="p-6 md:p-7 flex-1 flex flex-col justify-between gap-4">
+        <div className="flex items-start justify-between gap-4">
+          <div>
+            <p className="text-[10px] tracking-[0.22em] uppercase text-[#C5A253] font-semibold mb-1.5">
+              {p.location}
+            </p>
+            <Link href={`/property/${property.slug}`} className="group">
+              <h3 className="font-serif text-2xl md:text-3xl text-[#111111] group-hover:text-[#C5A253] transition-colors leading-tight">
+                {p.title}
+              </h3>
+            </Link>
+          </div>
+          <p className="font-serif text-xl md:text-2xl text-[#111111] whitespace-nowrap">{p.price}</p>
+        </div>
+
+        <div className="pt-4 border-t border-[#111111]/10 flex items-center justify-between gap-4 text-[12px] text-[#77736B]">
+          <span>
+            {p.bedrooms} Beds · {p.bathrooms} Baths · {p.size}
+          </span>
+          <Link
+            href={`/property/${property.slug}`}
+            className="inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#111111] hover:text-[#C5A253] transition-colors shrink-0"
+          >
+            VIEW <ArrowUpRight size={13} />
           </Link>
         </div>
-        <p className="font-serif text-2xl text-[#171716] whitespace-nowrap">{p.price}</p>
-      </div>
-
-      <div className="mt-4 pt-4 border-t border-[#171716]/12 flex flex-wrap items-center gap-5 text-[11px] text-[#77736B]">
-        <span className="inline-flex items-center gap-1.5 text-[#171716]">
-          <BedDouble size={14} className="text-[#C5A253]" /> {p.bedrooms} Beds
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-[#171716]">
-          <Bath size={14} className="text-[#C5A253]" /> {p.bathrooms} Baths
-        </span>
-        <span className="inline-flex items-center gap-1.5 text-[#171716]">
-          <Expand size={14} className="text-[#C5A253]" /> {p.size}
-        </span>
-        <Link
-          href={`/property/${property.slug}`}
-          className="ml-auto inline-flex items-center gap-1.5 text-[10px] font-semibold tracking-[0.18em] uppercase text-[#171716] hover:text-[#C5A253] transition-colors"
-        >
-          VIEW DETAILS <ArrowUpRight size={13} />
-        </Link>
       </div>
     </article>
   )

@@ -320,7 +320,7 @@ export default async function DetailPage({
               <h2 className="font-serif text-4xl md:text-5xl text-[#171716] mb-12">
                 Continue <em className="text-[#77736B]">exploring.</em>
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {similar.map((item, i) => (
                   <PropertyCard key={item.slug} property={item} index={i} />
                 ))}
@@ -441,7 +441,7 @@ export default async function DetailPage({
               <h2 className="font-serif text-4xl text-[#171716] mb-12">
                 Properties for sale in <em className="text-[#77736B]">{c.title}.</em>
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {saleProperties.map((p, i) => (
                   <PropertyCard key={p.slug} property={p} index={i} />
                 ))}
@@ -457,7 +457,7 @@ export default async function DetailPage({
               <h2 className="font-serif text-4xl text-[#171716] mb-12">
                 Residences to lease in <em className="text-[#77736B]">{c.title}.</em>
               </h2>
-              <div className="grid grid-cols-1 md:grid-cols-2 gap-10">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
                 {rentProperties.map((p, i) => (
                   <PropertyCard key={p.slug} property={p} index={i} />
                 ))}
